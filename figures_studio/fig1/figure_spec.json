@@ -1,0 +1,13 @@
+{
+  "figure_id": "fig1",
+  "title": "Transmon physical leakage constraint and classical-record adaptive calibration loop",
+  "research_question": "RQ0 (Conceptual Architecture & Converse Boundary)",
+  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\03_J21_Leakage_Calib\\reproducibility\\fig1_hero_architecture.csv",
+  "source_sha256": "76c80a39aeb3d4115fd59ff0e78153408a3ebfd4f4b02292bee903d09dcbe69e",
+  "palette": "Okabe-Ito",
+  "formats": [
+    "pdf",
+    "svg",
+    "png"
+  ]
+}

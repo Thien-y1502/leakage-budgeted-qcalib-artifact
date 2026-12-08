@@ -1,0 +1,25 @@
+{
+  "title": "Leakage-Budgeted Coherent Depth Adaptation for Drifting Quantum Gate Calibration: Reproducibility Code, Benchmark Data, and Vector Figures (v1.0.0)",
+  "description": "Reproducibility artifact for leakage-budgeted quantum gate calibration under OU and telegraph drift, including DRAG transmon physics sweeps, Bayesian tracking, PPO controls, and vector figure pipelines.",
+  "upload_type": "software",
+  "access_right": "open",
+  "license": "MIT",
+  "version": "1.0.0",
+  "keywords": [
+    "quantum-calibration",
+    "leakage-budget",
+    "bayesian-tracking",
+    "transmon-drag",
+    "reproducibility"
+  ],
+  "creators": [
+    {
+      "name": "Nguyen, Minh Tuan",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    },
+    {
+      "name": "Bui, Phi Hung",
+      "affiliation": "Posts and Telecommunications Institute of Technology (PTIT)"
+    }
+  ]
+}

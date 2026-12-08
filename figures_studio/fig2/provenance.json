@@ -1,0 +1,28 @@
+{
+  "stem": "fig2",
+  "preset": "springer_snjnl",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:09:24.658954+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig2.pdf",
+      "sha256": "11f3793083674e5ff4c37764bccbdb093f5b1ca656a7d6b5fb874ae4fd7b2b74"
+    },
+    "svg": {
+      "file": "fig2.svg",
+      "sha256": "ee0c100c9ff5a10f0efd7327b2609f0d6020df9c166f529d05970ded690e1372"
+    },
+    "png": {
+      "file": "fig2.png",
+      "sha256": "6b7fccf659fc606fa8907d53afead3b88059874855645da755a512e73a2cf31e"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "9cb6fef1e88f32e9a0b74f729c959e95014bd7153d5631480fa7c16d9b98f7a1"
+    }
+  ],
+  "notes": "DRAG pulse duration sweep for peak leakage and entanglement fidelity."
+}

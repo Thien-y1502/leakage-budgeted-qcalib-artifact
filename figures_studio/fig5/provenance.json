@@ -1,0 +1,28 @@
+{
+  "stem": "fig5",
+  "preset": "springer_snjnl",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:09:34.482255+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig5.pdf",
+      "sha256": "8f5c4eacfe081e16ec927a6cac780dab347b18de459b9914a8e511d18cf9d4b4"
+    },
+    "svg": {
+      "file": "fig5.svg",
+      "sha256": "401019cf2f21017a1654f9e7b39617d0a989751e25d1145fadc83bd665aadeae"
+    },
+    "png": {
+      "file": "fig5.png",
+      "sha256": "30fe69b4205da61d7edf94a36a5bd56597c5ebae2c1e6043fa9f47e78f75e0a8"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "e0aea279bcecfaf2411901f9c442723372c4a50372db526dde3f189ece9659aa"
+    }
+  ],
+  "notes": "Mean coherent infidelity vs analytic necessary drift thresholds."
+}

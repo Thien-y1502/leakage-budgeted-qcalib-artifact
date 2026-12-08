@@ -1,0 +1,28 @@
+{
+  "stem": "fig4",
+  "preset": "springer_snjnl",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:12:31.622035+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig4.pdf",
+      "sha256": "d9e971bb276f183a8b75240780bd098598441e81e9252c3b6f023abd9e2762f3"
+    },
+    "svg": {
+      "file": "fig4.svg",
+      "sha256": "0a302a161120b0d65dc0604ed1acbb44bed6b8e4911cd57f8818d58980b54a8f"
+    },
+    "png": {
+      "file": "fig4.png",
+      "sha256": "392626dbfbcf2131ebf9b580dbf40b75db04ddb2315b9c519fa337572b0d5f65"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "cc6b806e60fbe831722cb8cee02b17caf1fc8ebcb86f80223f4a74430e3ad5ac"
+    }
+  ],
+  "notes": "Accumulated-leakage ladder cutoff and transient peak-budget trade-off."
+}

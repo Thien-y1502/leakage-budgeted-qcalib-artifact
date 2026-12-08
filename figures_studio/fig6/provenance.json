@@ -1,0 +1,28 @@
+{
+  "stem": "fig6",
+  "preset": "springer_snjnl",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:09:37.043838+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig6.pdf",
+      "sha256": "a63aaddb43d6bddd17cd9953435afd778f65985a92c47cfbd2f6b171b82e07d7"
+    },
+    "svg": {
+      "file": "fig6.svg",
+      "sha256": "9def08f5f96108269615dc2d5850e09de70cd170b365e0559ef8842206b9b13f"
+    },
+    "png": {
+      "file": "fig6.png",
+      "sha256": "98c7255557c7ef58cec8d26353266d38f63f6776dd37cf2ecaa8310762252ad7"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "23c01c96f276e0f8f68f33bdcde77001c789ceeac94f33c089ebc1a4c8dc48cd"
+    }
+  ],
+  "notes": "Learned PPO schedulers vs Bayesian/RPE baselines under OU and telegraph drift."
+}

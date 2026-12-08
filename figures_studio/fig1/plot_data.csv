@@ -1,0 +1,15 @@
+panel,node_id,label,role,math_symbol,value_or_rule
+a,L0,Ground computational state,computational_sector,|0>,omega_0=0
+a,L1,Excited computational state,computational_sector,|1>,H_c=span{|0>,|1>}
+a,L2,Noncomputational leakage level,leakage_sector,|2>,alpha/(2pi)=-0.22 GHz
+a,DRAG,Gaussian DRAG X(pi/2) drive,control_envelope,"Omega_x, Omega_y",tau_g=48 ns; F_e>=0.99
+a,LEAK_CAP,Transient peak leakage budget,hard_constraint,Lambda_1^peak<=L,L=1e-3 (40 ns violates at 1.41e-3)
+a,PROBE_FAM,Repeated-gate probe family,quantum_channel,G(u)^k,"K={1,5,9,17,33,65,129,257,513}"
+b,DRIFT,Latent OU / telegraph drift,hidden_state,theta(t),"dtheta=-gamma*theta*dt+sqrt(D)*dW; forbidden to controller"
+b,PROBE_BOX,Quantum probe execution,quantum_system,"G(u_t)^{k_t}","tau(k)=k*tau_g+tau_m, tau_m=1 us"
+b,READOUT,Projective + heralded readout,observation_channel,"Y_t in {0,1,perp}","P(perp)=lambda_k; P(1|not perp)=(1+V_k*sin(k*e))/2"
+b,BOUNDARY,Classical-record info boundary,information_barrier,H_t,"Only {Y_s}_{s<t} observable; Corollary 3 policy ceiling"
+b,FILTER,OU prediction + quadrature Bayes,classical_inference,"(m_t, P_t)",N_q=257 quadrature nodes
+b,SELECTOR,Admissible depth selector,decision_rule,k_t in K_L,"max Q_k s.t. Lambda_k<=L, k*sigma_t<=pi/6"
+b,CORRECTION,Bounded feedback correction,actuation,"u_t=clip(m_t)","|u_t|<=pi/2; compute block C (rho=0.1)"
+b,CONVERSE,Policy-independent error floor,converse_bound,"E_C(pi) >= P_star","J_hat_L=1.83e9 rad^-2 s^-1 (Theorem 2, Corollary 3)"

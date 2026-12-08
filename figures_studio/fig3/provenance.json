@@ -1,0 +1,28 @@
+{
+  "stem": "fig3",
+  "preset": "springer_snjnl",
+  "style_version": "V2_LaTeX_Serif_Ortho",
+  "generated_utc": "2026-12-08T18:09:28.080253+00:00",
+  "dpi_png": 600,
+  "outputs": {
+    "pdf": {
+      "file": "fig3.pdf",
+      "sha256": "3cac91b6b14c0efcc6a565aedf0f27105dd926b6b128a825cfbc4d20fde938b2"
+    },
+    "svg": {
+      "file": "fig3.svg",
+      "sha256": "ad8b2aab30a7cc10425efa8385a2d7c7e378c486cbec387ca2323e586a36032d"
+    },
+    "png": {
+      "file": "fig3.png",
+      "sha256": "4229d6cb8f32e8990364d63c28b501c1c9ca8bf77c23f5a479976d8db2a0798e"
+    }
+  },
+  "source_csvs": [
+    {
+      "path": "plot_data.csv",
+      "sha256": "1e5203950a0c858e6ab5913248bdd6ebec943e6e00cc2a4cf79aaaa5d11dd02d"
+    }
+  ],
+  "notes": "Compute-time MSE regimes, converse floor P_star, and efficiency eta."
+}
