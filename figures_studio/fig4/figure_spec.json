@@ -1,13 +1,25 @@
 {
+
   "figure_id": "fig4",
+
   "title": "Accumulated and transient leakage laws limiting calibration precision",
+
   "research_question": "RQ2 (Dual Leakage Channels)",
-  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\03_J21_Leakage_Calib\\reproducibility\\fig3_leakage_laws.csv",
+
+  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+
   "source_sha256": "cc6b806e60fbe831722cb8cee02b17caf1fc8ebcb86f80223f4a74430e3ad5ac",
+
   "palette": "Okabe-Ito",
+
   "formats": [
+
     "pdf",
+
     "svg",
+
     "png"
+
   ]
+
 }

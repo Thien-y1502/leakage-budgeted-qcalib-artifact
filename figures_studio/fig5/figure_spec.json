@@ -1,13 +1,25 @@
 {
+
   "figure_id": "fig5",
+
   "title": "Observed mean coherent infidelity versus analytic necessary drift thresholds",
+
   "research_question": "RQ3 (Mean-Infidelity Safety Threshold)",
-  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\03_J21_Leakage_Calib\\reproducibility\\fig4a_mean_infidelity_threshold.csv",
+
+  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+
   "source_sha256": "e0aea279bcecfaf2411901f9c442723372c4a50372db526dde3f189ece9659aa",
+
   "palette": "Okabe-Ito",
+
   "formats": [
+
     "pdf",
+
     "svg",
+
     "png"
+
   ]
+
 }

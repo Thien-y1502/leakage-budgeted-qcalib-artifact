@@ -1,13 +1,25 @@
 {
+
   "figure_id": "fig3",
+
   "title": "Compute-time calibration error and converse efficiency across OU drift regimes",
+
   "research_question": "RQ1/RQ2 (Regime Map & Policy-Independent Converse)",
-  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\03_J21_Leakage_Calib\\reproducibility\\fig2_regimes.csv",
+
+  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+
   "source_sha256": "1e5203950a0c858e6ab5913248bdd6ebec943e6e00cc2a4cf79aaaa5d11dd02d",
+
   "palette": "Okabe-Ito",
+
   "formats": [
+
     "pdf",
+
     "svg",
+
     "png"
+
   ]
+
 }

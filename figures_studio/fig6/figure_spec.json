@@ -1,13 +1,25 @@
 {
+
   "figure_id": "fig6",
+
   "title": "Learned PPO schedulers versus Bayesian depth adaptation under OU and telegraph drift",
+
   "research_question": "RQ4 (Policy Invariance & Non-Gaussian Mismatch)",
-  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\03_J21_Leakage_Calib\\reproducibility\\fig5_rl.csv",
+
+  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+
   "source_sha256": "23c01c96f276e0f8f68f33bdcde77001c789ceeac94f33c089ebc1a4c8dc48cd",
+
   "palette": "Okabe-Ito",
+
   "formats": [
+
     "pdf",
+
     "svg",
+
     "png"
+
   ]
+
 }

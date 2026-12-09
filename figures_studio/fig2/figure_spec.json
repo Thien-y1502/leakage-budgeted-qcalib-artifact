@@ -1,13 +1,25 @@
 {
+
   "figure_id": "fig2",
+
   "title": "Noisy three-level DRAG pulse duration sweep under moderate and stress decoherence",
+
   "research_question": "RQ1 (Physical Gate Admissibility & Transient Scaling)",
-  "source_csv": "D:\\AI_WORK\\Fix_paper\\Q1_UPGRADE_202612\\03_J21_Leakage_Calib\\reproducibility\\physics_gate.csv",
+
+  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+
   "source_sha256": "9cb6fef1e88f32e9a0b74f729c959e95014bd7153d5631480fa7c16d9b98f7a1",
+
   "palette": "Okabe-Ito",
+
   "formats": [
+
     "pdf",
+
     "svg",
+
     "png"
+
   ]
+
 }
