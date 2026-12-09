@@ -25,130 +25,137 @@
     },
     nodebox/.style={
         draw=#1!75!black, line width=0.9pt, rounded corners=2.8pt,
-        fill=white, align=center, inner sep=5pt, minimum width=3.40cm, minimum height=1.60cm
+        fill=white, align=center, inner sep=5pt, minimum width=3.95cm, minimum height=1.55cm
     },
     arrow/.style={-{Stealth[length=2.2mm,width=1.5mm]}, line width=0.95pt, color=#1},
     pheader/.style={font=\bfseries\normalsize, text=oiInk}
 ]
 
-% =================== PANEL (a): Driven Transmon ===================
-\node[pheader, anchor=west] at (-0.6, 5.45) {(a) Driven transmon and peak-leakage budget};
+% =================== PANEL (a): Driven Transmon (top row, ~14.5cm wide) ===================
+\node[pheader, anchor=west] (pAtitle) at (-0.45, 4.95) {(a) Driven transmon and peak-leakage budget};
 
-% Energy axis
-\draw[arrow=oiInk] (-0.35, -0.30) -- (-0.35, 4.45) node[above=2pt, font=\footnotesize] {Energy};
+% Energy axis cleanly left of computational box
+\draw[arrow=oiInk] (-0.15, -0.30) -- (-0.15, 4.15) node[above=2pt, font=\footnotesize] {Energy};
 
-% Computational sector box
+% Computational sector box widened so DRAG label sits cleanly inside
 \draw[draw=oiBlue, fill=oiBlue!6!white, dashed, line width=0.85pt, rounded corners=3pt]
-    (0.10, -0.25) rectangle (3.35, 2.25);
-\node[font=\scriptsize, text=oiBlue, anchor=north] at (1.72, -0.35)
+    (0.35, -0.25) rectangle (4.95, 2.25);
+\node[font=\scriptsize, text=oiBlue, anchor=north] at (2.65, -0.35)
     {Computational sector $\mathcal{H}_{\mathrm{c}}=\mathrm{span}\{|0\rangle,|1\rangle\}$};
 
 % Energy levels
-\draw[line width=2.0pt, color=oiInk] (0.35, 0.25) -- (2.55, 0.25);
-\node[font=\footnotesize\bfseries, text=oiInk, anchor=west] at (2.65, 0.25) {$|0\rangle$};
+\draw[line width=2.0pt, color=oiInk] (1.60, 0.25) -- (4.10, 0.25);
+\node[font=\footnotesize\bfseries, text=oiInk, anchor=west] at (4.20, 0.25) {$|0\rangle$};
 
-\draw[line width=2.0pt, color=oiInk] (0.35, 1.80) -- (2.55, 1.80);
-\node[font=\footnotesize\bfseries, text=oiInk, anchor=west] at (2.65, 1.80) {$|1\rangle$};
+\draw[line width=2.0pt, color=oiInk] (1.60, 1.80) -- (4.10, 1.80);
+\node[font=\footnotesize\bfseries, text=oiInk, anchor=west] at (4.20, 1.80) {$|1\rangle$};
 
-\draw[line width=2.0pt, color=oiVerm] (0.35, 3.30) -- (2.55, 3.30);
-\node[font=\footnotesize\bfseries, text=oiVerm, anchor=west] at (2.65, 3.30) {$|2\rangle$};
+\draw[line width=2.0pt, color=oiVerm] (1.60, 3.20) -- (4.10, 3.20);
+\node[font=\footnotesize\bfseries, text=oiVerm, anchor=west] at (4.20, 3.20) {$|2\rangle$};
 
-% Peak cap dotted line kept strictly inside Panel (a) left column
-\draw[line width=1.15pt, dotted, color=oiVerm] (0.15, 4.08) -- (3.35, 4.08);
-\node[font=\scriptsize, text=oiVerm, anchor=south west] at (0.05, 4.14)
+% Peak cap dotted line strictly inside level column with generous clearance from cards
+\draw[line width=1.15pt, dotted, color=oiVerm] (0.55, 3.85) -- (4.65, 3.85);
+\node[font=\scriptsize, text=oiVerm, align=left, anchor=south west] at (0.50, 3.90)
     {Peak cap $\sup_t P_2(t) \le L = 10^{-3}$};
 
-% Straight vertical DRAG & Leakage arrows (no curved arc3)
-\draw[arrow=oiBlue] (1.12, 0.35) -- (1.12, 1.70);
-\draw[arrow=oiBlue] (1.38, 1.70) -- (1.38, 0.35);
-\node[font=\scriptsize, text=oiBlue, fill=oiBlue!6!white, inner sep=1.5pt, anchor=east] at (1.03, 1.02)
-    {DRAG $\Omega_x,\Omega_y$};
+% Straight vertical DRAG & Leakage arrows cleanly inside computational box
+\draw[arrow=oiBlue] (2.40, 0.35) -- (2.40, 1.70);
+\draw[arrow=oiBlue] (2.68, 1.70) -- (2.68, 0.35);
+\node[font=\scriptsize, text=oiBlue, anchor=east] at (2.28, 1.02) {DRAG $\Omega_x,\Omega_y$};
 
-\draw[arrow=oiVerm, dashed] (2.08, 1.90) -- (2.08, 3.20);
-\node[font=\scriptsize, text=oiVerm, anchor=east] at (1.98, 2.55)
-    {Leakage $\Lambda_1^{\mathrm{peak}}$};
+\draw[arrow=oiVerm, dashed] (3.45, 1.90) -- (3.45, 3.10);
+\node[font=\scriptsize, text=oiVerm, anchor=east] at (3.35, 2.52) {Leakage $\Lambda_1^{\mathrm{peak}}$};
 
-% Three right summary cards in Panel (a)
-\node[card=oiOrange, minimum width=3.65cm, minimum height=1.25cm] (c1) at (5.95, 3.65) {
+% Three right summary cards cleanly spaced at x=10.55 (5.6cm gap clear of level column!)
+\node[card=oiOrange, minimum width=6.10cm, minimum height=1.18cm] (c1) at (10.55, 3.55) {
     \textbf{\textcolor{oiVerm}{Transient Leakage Law}}\\[2pt]
-    {\scriptsize $\alpha/(2\pi)=-0.22\,\mathrm{GHz}$}\\
-    {\scriptsize $C_{\mathrm{tr}}=4.300 \Rightarrow \tau_{\min}=47.4\,\mathrm{ns}$}
+    {\scriptsize $\alpha/(2\pi)=-0.22\,\mathrm{GHz}$;\; $C_{\mathrm{tr}}=4.300 \Rightarrow \tau_{\min}=47.4\,\mathrm{ns}$}
 };
-\node[card=oiGreen, minimum width=3.65cm, minimum height=1.25cm] (c2) at (5.95, 1.95) {
+\node[card=oiGreen, minimum width=6.10cm, minimum height=1.18cm] (c2) at (10.55, 1.95) {
     \textbf{\textcolor{oiGreen}{Gate Admissibility}}\\[2pt]
-    {\scriptsize $\tau_g=48\,\mathrm{ns}$ ($F_e\ge 0.9986$)}\\
-    {\scriptsize $40\,\mathrm{ns}$ unsafe ($1.41\times 10^{-3}$)}
+    {\scriptsize $\tau_g=48\,\mathrm{ns}$ ($F_e\ge 0.9986$);\; $40\,\mathrm{ns}$ unsafe ($1.41\times 10^{-3}$)}
 };
-\node[card=oiSlate, minimum width=3.65cm, minimum height=1.25cm] (c3) at (5.95, 0.25) {
+\node[card=oiSlate, minimum width=6.10cm, minimum height=1.18cm] (c3) at (10.55, 0.35) {
     \textbf{Induced Probe Table}\\[2pt]
-    {\scriptsize Calibrated $(V_k,\lambda_k,\Lambda_k)$}\\
-    {\scriptsize $k\in\{1,5,9,\dots,513\}$}
+    {\scriptsize Calibrated $(V_k,\lambda_k,\Lambda_k)$,\; $k\in\{1,5,9,\dots,513\}$}
 };
 
-% =================== PANEL (b): Closed-Loop & Converse ===================
-\node[pheader, anchor=west] at (8.70, 5.45) {(b) Classical-record adaptive loop and converse boundary};
+% =================== PANEL (b): Closed-Loop & Converse (stacked below Panel a!) ===================
+\node[pheader, anchor=west] (pBtitle) at (-0.45, -1.25) {(b) Classical-record adaptive loop and converse boundary};
 
-% Background subsystem containers with generous top/bottom padding
-\begin{scope}[on background layer]
-\draw[draw=oiSky, fill=oiBlue!4!white, line width=0.85pt, rounded corners=3.5pt]
-    (8.75, 2.55) rectangle (22.35, 5.05);
-\draw[draw=oiGreen, fill=oiGreen!4!white, line width=0.85pt, rounded corners=3.5pt]
-    (8.75, -0.95) rectangle (22.35, 1.48);
-\end{scope}
-\node[font=\scriptsize\bfseries, text=oiBlue, anchor=north west] at (8.95, 4.95) {QUANTUM PROBE AND COMPUTE SUBSYSTEM};
-\node[font=\scriptsize\bfseries, text=oiGreen, anchor=south west] at (8.95, -0.86) {CLASSICAL INFERENCE, MASKING, AND FEEDBACK};
-
-% Quantum nodes spaced at x=10.75, 15.55, 20.35 (gap = 1.40 cm)
-\node[nodebox=oiOrange, dashed, fill=oiOrange!8!white] (drift) at (10.75, 3.62) {
+% Quantum nodes spaced at x=2.05, 7.25, 12.45 (minimum width 3.95cm -> well inside 0..14.6cm!)
+\node[nodebox=oiOrange, dashed, fill=oiOrange!8!white] (drift) at (2.05, -3.25) {
     \textbf{\textcolor{oiVerm}{Latent Drift $\theta(t)$}}\\[2pt]
     {\scriptsize OU $(\gamma,D)$ or telegraph}\\
     {\scriptsize residual $e(t)=\theta(t)-u(t)$}
 };
-\node[nodebox=oiBlue] (probe) at (15.55, 3.62) {
+\node[nodebox=oiBlue] (probe) at (7.25, -3.25) {
     \textbf{\textcolor{oiBlue}{Corrected Probe $G(u_t)^{k_t}$}}\\[2pt]
     {\scriptsize $\tau(k)=k\tau_g+\tau_m$ ($\tau_m=1\,\mu\mathrm{s}$)}\\
     {\scriptsize Compute $\mathcal{C}$ ($\rho=0.1$)}
 };
-\node[nodebox=oiBlue] (read) at (20.35, 3.62) {
+\node[nodebox=oiBlue] (read) at (12.45, -3.25) {
     \textbf{\textcolor{oiBlue}{Readout $Y_t\in\{0,1,\perp\}$}}\\[2pt]
     {\scriptsize $P(\perp)=\lambda_k$ (heralded)}\\
     {\scriptsize $P(1|\neg\perp)=\frac{1}{2}[1+V_k\sin(ke)]$}
 };
 
-% Classical nodes spaced identically at x=10.75, 15.55, 20.35
-\node[nodebox=oiPurple, fill=oiPurple!7!white] (fb) at (10.75, 0.48) {
+% Header label for Quantum Subsystem
+\node[font=\scriptsize\bfseries, text=oiBlue, anchor=south west] (Qlbl)
+    at ($(drift.north west) + (0, 0.14cm)$) {QUANTUM PROBE AND COMPUTE SUBSYSTEM};
+
+\begin{scope}[on background layer]
+  \node[draw=oiSky, fill=oiBlue!4!white, line width=0.85pt, rounded corners=3.5pt, inner sep=7pt,
+        fit=(Qlbl)(drift)(probe)(read)] (Qbox) {};
+\end{scope}
+
+% Classical nodes spaced identically below with generous inter-layer gap
+\node[nodebox=oiPurple, fill=oiPurple!7!white] (fb) at (2.05, -6.95) {
     \textbf{\textcolor{oiPurple!75!black}{Feedback and Converse}}\\[2pt]
     {\scriptsize $u_t=\mathrm{clip}(m_t,\pm\pi/2)$}\\
     {\scriptsize $\mathcal{E}_{\mathcal{C}}(\pi) \ge P_\star(\widehat{J}_L)$}
 };
-\node[nodebox=oiGreen] (sel) at (15.55, 0.48) {
+\node[nodebox=oiGreen] (sel) at (7.25, -6.95) {
     \textbf{\textcolor{oiGreen}{Depth-Mask Selector}}\\[2pt]
     {\scriptsize $k_t\in\mathcal{K}_L$ ($\Lambda_k \le L$)}\\
     {\scriptsize $k_t\sigma_t \le \pi/6$, $\max Q_k$}
 };
-\node[nodebox=oiGreen] (bayes) at (20.35, 0.48) {
+\node[nodebox=oiGreen] (bayes) at (12.45, -6.95) {
     \textbf{\textcolor{oiGreen}{OU + Quadrature Bayes}}\\[2pt]
     {\scriptsize $257$-node grid $(m_t,P_t)$}\\
     {\scriptsize $\perp$ leaves belief unchanged}
 };
 
-% Information boundary line & compact two-line pill centered between k_t (15.55) and Y_t (20.35)
-\draw[dashed, color=oiVerm, line width=1.1pt] (8.75, 2.02) -- (22.35, 2.02);
-\node[draw=oiVerm, fill=white, rounded corners=2pt, inner sep=2.5pt, align=center,
-      font=\scriptsize\bfseries, text=oiVerm] (Hpill) at (17.95, 2.02)
-    {Information boundary $\mathcal{H}_t$\\[-1pt]{\tiny (latent $\theta(t)$ hidden; Corollary 3)}};
+\node[font=\scriptsize\bfseries, text=oiGreen, anchor=north west] (Clbl)
+    at ($(fb.south west) + (0, -0.14cm)$) {CLASSICAL INFERENCE, MASKING, AND FEEDBACK};
 
-% Clean orthogonal routing (--|)
+\begin{scope}[on background layer]
+  \node[draw=oiGreen, fill=oiGreen!4!white, line width=0.85pt, rounded corners=3.5pt, inner sep=7pt,
+        fit=(Clbl)(fb)(sel)(bayes)] (Cbox) {};
+\end{scope}
+
+% Information boundary line in exact center of gap between Qbox and Cbox!
+\coordinate (midY) at ($(Qbox.south)!0.50!(Cbox.north)$);
+\draw[dashed, color=oiVerm, line width=1.1pt] (Qbox.west |- midY) -- (Qbox.east |- midY);
+
+% Compact boundary label placed strictly in wide open gap between x=7.25 and x=12.45 (centered at 9.85, ABOVE dashed line!)
+\node[align=center, font=\scriptsize\bfseries, text=oiVerm, anchor=south] (Hlbl)
+    at (9.85, -4.90) {Information boundary $\mathcal{H}_t$\\[-1pt]{\tiny (latent $\theta(t)$ hidden; Corollary 3)}};
+
+% Clean unbroken orthogonal routing with adjacent labels (NEVER cut by dashed boundary line!)
 \draw[arrow=oiOrange] (drift.east) -- (probe.west);
 \draw[arrow=oiBlue] (probe.east) -- (read.west);
-\draw[arrow=oiInk] (read.south) -- node[right=3pt, font=\footnotesize] {$Y_t$} (bayes.north);
+\draw[arrow=oiInk] (read.south) -- (bayes.north);
+\node[font=\footnotesize, text=oiInk, anchor=west] at ($(read.south)!0.30!(bayes.north) + (3pt, 0)$) {$Y_t$};
+
 \draw[arrow=oiGreen] (bayes.west) -- (sel.east);
 \draw[arrow=oiGreen] (sel.west) -- (fb.east);
-\draw[arrow=oiGreen] (sel.north) -- node[right=3pt, font=\footnotesize] {$k_t$} (probe.south);
+\draw[arrow=oiGreen] (sel.north) -- (probe.south);
+\node[font=\footnotesize, text=oiGreen, anchor=east] at ($(probe.south)!0.30!(sel.north) + (-3pt, 0)$) {$k_t$};
 
-% u_t routed cleanly up through midpoint x=13.15 (gap between drift and probe) -> right into probe.west
-\draw[arrow=oiPurple!80!black] (fb.north) -- (10.75, 1.72) -| (13.15, 3.22) -- ($(probe.west)+(0,-0.40)$);
-\node[font=\footnotesize\bfseries, text=oiPurple!80!black, anchor=west] at (13.23, 2.28) {$u_t$};
+% u_t routed cleanly up through midpoint x=4.65 (gap between drift and probe) -> right into probe.west
+\draw[arrow=oiPurple!80!black] (fb.north) -- (2.05, -5.50) -| (4.65, -3.65) -- ($(probe.west)+(0,-0.40)$);
+\node[font=\footnotesize\bfseries, text=oiPurple!80!black, anchor=west] at (4.73, -4.55) {$u_t$};
 
 \end{tikzpicture}
 \end{document}

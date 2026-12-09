@@ -2,20 +2,20 @@
   "stem": "fig4",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T03:07:01.833306+00:00",
+  "generated_utc": "2026-12-09T05:42:57.639648+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig4.pdf",
-      "sha256": "a40bd57b6a6e0203b28fe429573e50fce34947539faac067127f0c8b6bc2ab05"
+      "sha256": "304511d3a27f56e4cc906428c77ce065189b28887adad90cf11f53d9832366b1"
     },
     "svg": {
       "file": "fig4.svg",
-      "sha256": "595682b4f6e1583e4b50a60367430022a8b980e20b38e801dd9c7c25ba030190"
+      "sha256": "3a68ba3c86d48286bc7ca3389666c00befdaae75610aafedbe2cb972a42dd81b"
     },
     "png": {
       "file": "fig4.png",
-      "sha256": "fc51cd6c8f7a0a1cd5496b65811776806116822f7005b64d2bb35548ebd4b105"
+      "sha256": "4eb0dc6ebfe42e1f49b3af9794216acc96a19f28dca72758290bba922c1d354c"
     }
   },
   "source_csvs": [
