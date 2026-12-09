@@ -9,15 +9,15 @@ PAPER_DIR = HERE.parents[1]
 STUDIO_V2 = PAPER_DIR.parent / "_SHARED_Q1_STUDIO_V2"
 sys.path.insert(0, str(STUDIO_V2))
 
-from q1_figure_kit import OI, apply_style, export_figure, style_axes  # noqa: E402
+from q1_figure_kit import OI, apply_style, export_figure, place_top_legend, style_axes  # noqa: E402
 
 
 def main() -> None:
     apply_style("springer_snjnl", base_font=9.8, title_font=10.3, tick_font=9.2, legend_font=8.8)
     df = pd.read_csv(HERE / "plot_data.csv")
 
-    fig, ax = plt.subplots(1, 2, figsize=(9.6, 3.95))
-    fig.subplots_adjust(wspace=0.28, bottom=0.16, top=0.88, left=0.09, right=0.98)
+    fig, ax = plt.subplots(1, 2, figsize=(9.6, 4.15))
+    fig.subplots_adjust(wspace=0.28, bottom=0.15, top=0.75, left=0.09, right=0.98)
 
     style_axes(ax[0])
     for name, col, mk, ls in [("LB-DAT", OI["blue"], "o", "-"), ("Bayes-k1", OI["vermilion"], "s", "--")]:
@@ -33,7 +33,6 @@ def main() -> None:
     ax[0].set_xlabel(r"Per-application leakage $\ell$")
     ax[0].set_ylabel(r"Compute-time MSE (rad$^2$)")
     ax[0].set_title("(a) Accumulated-leakage channel", loc="left")
-    ax[0].legend(loc="upper left", frameon=True)
 
     style_axes(ax[1])
     qb = df[df["panel"] == "b"].drop_duplicates(subset=["L"]).sort_values("L")
@@ -54,7 +53,7 @@ def main() -> None:
     ax[1].set_xlabel(r"Peak leakage budget $L$")
     ax[1].set_ylabel(r"Compute-time MSE (rad$^2$)")
     ax[1].set_title("(b) Transient gate-speed channel", loc="left")
-    ax[1].legend(loc="lower left", frameon=True)
+    place_top_legend(fig, ncol=3, y=0.84, top_margin=0.76, fontsize=8.8)
 
     export_figure(
         fig, HERE, "fig4",

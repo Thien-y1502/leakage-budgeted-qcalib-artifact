@@ -6,11 +6,8 @@
   "license": "MIT",
   "version": "1.0.0",
   "keywords": [
-    "quantum-calibration",
-    "leakage-budget",
-    "bayesian-tracking",
-    "transmon-drag",
-    "reproducibility"
+    "reproducibility",
+    "scientific-computing"
   ],
   "creators": [
     {

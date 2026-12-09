@@ -65,7 +65,7 @@
     {DRAG $\Omega_x,\Omega_y$};
 
 \draw[arrow=oiVerm, dashed] (2.08, 1.90) -- (2.08, 3.20);
-\node[font=\scriptsize, text=oiVerm, fill=white, inner sep=1.5pt, anchor=east] at (1.98, 2.55)
+\node[font=\scriptsize, text=oiVerm, anchor=east] at (1.98, 2.55)
     {Leakage $\Lambda_1^{\mathrm{peak}}$};
 
 % Three right summary cards in Panel (a)
@@ -141,14 +141,14 @@
 % Clean orthogonal routing (--|)
 \draw[arrow=oiOrange] (drift.east) -- (probe.west);
 \draw[arrow=oiBlue] (probe.east) -- (read.west);
-\draw[arrow=oiInk] (read.south) -- node[right=3pt, font=\footnotesize, fill=white, inner sep=1pt] {$Y_t$} (bayes.north);
+\draw[arrow=oiInk] (read.south) -- node[right=3pt, font=\footnotesize] {$Y_t$} (bayes.north);
 \draw[arrow=oiGreen] (bayes.west) -- (sel.east);
 \draw[arrow=oiGreen] (sel.west) -- (fb.east);
-\draw[arrow=oiGreen] (sel.north) -- node[right=3pt, font=\footnotesize, fill=white, inner sep=1pt] {$k_t$} (probe.south);
+\draw[arrow=oiGreen] (sel.north) -- node[right=3pt, font=\footnotesize] {$k_t$} (probe.south);
 
 % u_t routed cleanly up through midpoint x=13.15 (gap between drift and probe) -> right into probe.west
 \draw[arrow=oiPurple!80!black] (fb.north) -- (10.75, 1.72) -| (13.15, 3.22) -- ($(probe.west)+(0,-0.40)$);
-\node[font=\footnotesize\bfseries, text=oiPurple!80!black, fill=white, inner sep=1.5pt] at (13.15, 2.28) {$u_t$};
+\node[font=\footnotesize\bfseries, text=oiPurple!80!black, anchor=west] at (13.23, 2.28) {$u_t$};
 
 \end{tikzpicture}
 \end{document}
