@@ -1,0 +1,95 @@
+{
+  "schema_version": "openqasm3_superconducting_bundle_v1",
+  "generated_utc": "2026-12-13T19:30:11.371753+00:00",
+  "hardware_executed": false,
+  "execution_backend": "qiskit_aer.AerSimulator (thermal_relaxation + asymmetric ReadoutError)",
+  "profiles": {
+    "iqm_garnet_class": {
+      "target_label": "iqm:garnet (class profile)",
+      "T1_us": 42.0,
+      "T2_us": 24.0,
+      "tau_g_ns": 48.0,
+      "tau_m_ns": 1000.0,
+      "p_1_given_0": 0.015,
+      "p_0_given_1": 0.025,
+      "native_basis_note": "prx(theta, phi) / rx(theta) + rz(phi), barrier-preserved depth ladder"
+    },
+    "rigetti_cepheus_class": {
+      "target_label": "rigetti:cepheus-1-108q (class profile)",
+      "T1_us": 35.0,
+      "T2_us": 28.0,
+      "tau_g_ns": 48.0,
+      "tau_m_ns": 1000.0,
+      "p_1_given_0": 0.012,
+      "p_0_given_1": 0.02,
+      "native_basis_note": "rx(pi/2) + rz(theta), barrier-preserved depth ladder"
+    }
+  },
+  "files": [
+    {
+      "filename": "calib_probe_depth_k001.qasm",
+      "bytes": 321,
+      "sha256": "57676514e81cc2703c154d8cc685f03a0f6211a468a77176482828e3286433ee"
+    },
+    {
+      "filename": "calib_probe_depth_k005.qasm",
+      "bytes": 477,
+      "sha256": "45a6cdbc872c3ee43fae2cd8ea23767f6eba328330b7a76944f77e4de5c259ef"
+    },
+    {
+      "filename": "calib_probe_depth_k009.qasm",
+      "bytes": 633,
+      "sha256": "e5bd8b700ac20f509724f61d249a0aa75e38023aba9a33ad1a361de94cb2edfe"
+    },
+    {
+      "filename": "calib_probe_depth_k017.qasm",
+      "bytes": 946,
+      "sha256": "be2df4d10c45ff5aa6412c1594f023a847420fb215c84afc7ff89fce4ecafe9b"
+    },
+    {
+      "filename": "calib_probe_depth_k033.qasm",
+      "bytes": 1570,
+      "sha256": "9b883d39ec232b59549cb347e140a4b99c1d072c2ade15fc6cf12a0fdcc586ad"
+    },
+    {
+      "filename": "calib_probe_depth_k065.qasm",
+      "bytes": 2818,
+      "sha256": "8a8fdcb136ff7b8d38eb8e20a34276d9a79204eb90f0d253099164d5f71dacdf"
+    },
+    {
+      "filename": "calib_probe_depth_k129.qasm",
+      "bytes": 5315,
+      "sha256": "5fcb9a20a408cb14a91b932addb602421035f3ab5a2611e52531daf993ba65b1"
+    },
+    {
+      "filename": "iqm_garnet_depth_k001.qasm",
+      "bytes": 418,
+      "sha256": "3f34a8aa66f4d744482a04da74b86132fe01060a714afc6bf11f6b78aba093cb"
+    },
+    {
+      "filename": "iqm_garnet_depth_k017.qasm",
+      "bytes": 420,
+      "sha256": "198e8c282c4ccffe5d9ab21a235b3fb9be43f5e4e40b9a03b53afdfa5f06d126"
+    },
+    {
+      "filename": "iqm_garnet_depth_k129.qasm",
+      "bytes": 422,
+      "sha256": "3fba8197d1bda9a16ff389cd8a7e8a3dfcccb46754fb742e786913fa8c15b351"
+    },
+    {
+      "filename": "rigetti_cepheus_depth_k001.qasm",
+      "bytes": 442,
+      "sha256": "00886168df41b81e06fc41b5bd3adc6442ff07eb3e418d87fa7921ef2fb2d738"
+    },
+    {
+      "filename": "rigetti_cepheus_depth_k017.qasm",
+      "bytes": 444,
+      "sha256": "d5e65cd43db9d854de338eb9a7e9548d8f9d9c81497e382cd747436a9640d022"
+    },
+    {
+      "filename": "rigetti_cepheus_depth_k129.qasm",
+      "bytes": 446,
+      "sha256": "46304b556b7644a7a86f9f27632a000d65e140dfb465fd1e23ad8871ab6bc900"
+    }
+  ]
+}

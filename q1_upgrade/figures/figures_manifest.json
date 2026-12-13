@@ -1,0 +1,81 @@
+{
+  "generated_utc": "2026-12-13T19:42:18.202341+00:00",
+  "sn_jnl_print_width_in": 5.16,
+  "figures": [
+    {
+      "stem": "fig1",
+      "pdf_sha256": "75b8335d118f34a88ccae49b3b0e279ee41d84340a8b530075ceca66654ba7db",
+      "svg_sha256": "8a520d45d5588090afa7a67876a90be01ccc8d78487e2cc7888c88053689bb42",
+      "png_sha256": "a0c2027cfb50f09a07fa6141c13f9e45b5393cadfd5b16731f2c46a64545322a",
+      "sources": [
+        "physics_gate.csv",
+        "ojanvu_planck2_receipts.json"
+      ],
+      "notes": "Graphic-Rich architecture with 3-level transmon, DRAG pulse, live Planck 2 & Aer badges, and orthogonal loop."
+    },
+    {
+      "stem": "fig2",
+      "pdf_sha256": "1badb5f3d907a82f76fd4a3af7386fd93108318cb5d8ed46dc4cbfe695223fe9",
+      "svg_sha256": "3b77728459236a8c6ec791ed4c690006a1a15fc1d55a5049a451f4b6b45526dc",
+      "png_sha256": "ec7207c9c38225cb97704978e2c21fb4fc9ce2e66ec97e85ccead84f7504d4dd",
+      "sources": [
+        "physics_gate.csv"
+      ],
+      "notes": "3-level DRAG pulse duration sweep (peak leakage and fidelity)."
+    },
+    {
+      "stem": "fig3",
+      "pdf_sha256": "7c23c60c2d42094725e6bc7aec656a1148926a77a1d54f846cd5d63778e67e54",
+      "svg_sha256": "047618ec019989ec3dda51dcc048ac19352baefe5d8495f577279b426037df87",
+      "png_sha256": "8e642e6897c4783ccb42b935a7c952b0c9fd44e3b69e652b508c64d8655057ff",
+      "sources": [
+        "fig2_regimes.csv"
+      ],
+      "notes": "Compute-time MSE and converse efficiency across seven OU drift intensities."
+    },
+    {
+      "stem": "fig4",
+      "pdf_sha256": "ca0462e0938d8e9f0c52208170d57b6a45431279c09970bf5fc109a921413743",
+      "svg_sha256": "1cea430f7cf804cfeb61df227a4474b9346165e1ae72c1ebf63e10dfd97c88b2",
+      "png_sha256": "19b78e044b2fec0ee01b3597175668e6dd9d4ac0ac71d5e343e0c282f917c2c9",
+      "sources": [
+        "fig3_leakage_laws.csv"
+      ],
+      "notes": "Accumulated-leakage cutoff and transient gate-speed channel."
+    },
+    {
+      "stem": "fig5",
+      "pdf_sha256": "3d7a85289dfa091155bad8efe52572254f07d9ab64dc857968493fe777436942",
+      "svg_sha256": "9c5987c8f926128287c7acc4bdcd0b809fba4631cf335bbd134e6cfcfb7b7342",
+      "png_sha256": "5e7cf7ae62a9b8bc39adc01e48a1ca8a0902c4a9f108c789002d3130b58e2351",
+      "sources": [
+        "fig4a_mean_infidelity_threshold.csv"
+      ],
+      "notes": "Mean coherent over-rotation infidelity vs Corollary 4 thresholds."
+    },
+    {
+      "stem": "fig6",
+      "pdf_sha256": "78a5ecb429a50bca0d2b151b8f4b2010cf9ad25c63dae25ff8ebbb69b2d7939a",
+      "svg_sha256": "ed65bd3ec449c18bf87700ed79cef1b59af668515cbf71d7df828029a787a4a2",
+      "png_sha256": "0e8c5463cfcf54bc315eed18a43cc6d36e43478c0138d5a31e78745d61992c7b",
+      "sources": [
+        "fig5_rl.csv"
+      ],
+      "notes": "Learned PPO schedulers vs Bayesian baselines under OU and telegraph drift."
+    },
+    {
+      "stem": "fig7",
+      "pdf_sha256": "87fb4cbdfc3379c27ca84eb511026049a71cac7dd27d88605f36f1b1cc6c3f2d",
+      "svg_sha256": "929a4c001fa43d3e540fd14736c8bb45a8a17d1bfe32a2184cd5cd201bb43977",
+      "png_sha256": "4e9c3c67623f67fe9e7126b701d6adcf641b5696a0756acfd346c8cd0608a156",
+      "sources": [
+        "ojanvu_series_a_metrology.csv",
+        "ojanvu_series_b_tracker.csv",
+        "ojanvu_series_b_tracker_sc_prior.csv",
+        "aer_openqasm3_ladder.csv",
+        "aer_estimator_comparison.csv"
+      ],
+      "notes": "Dual hardware/Aer validation: live Ojanvu Planck 2 metrology & ADF tracker vs OpenQASM 3.0 Qiskit Aer superconducting validation."
+    }
+  ]
+}
