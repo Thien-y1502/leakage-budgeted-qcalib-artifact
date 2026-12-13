@@ -2,20 +2,20 @@
   "stem": "fig6",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:53:46.195861+00:00",
+  "generated_utc": "2026-12-13T14:28:00.072367+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig6.pdf",
-      "sha256": "c3cb010ce411da991f0696b3c059c0aecb2b142621093b4b5d6d5f4a0cb76723"
+      "sha256": "29b1f776fea013d9a7e1ebe2cf7ca01218e46d0de8e2e4cdae408f5ee586b7fc"
     },
     "svg": {
       "file": "fig6.svg",
-      "sha256": "b422408b6e0de2bd6f7877c5fcdec43c2025e28b8c7dc5ef14a76252d0f27e74"
+      "sha256": "6182fca919e00984e58c5d6a6895f3f8592fdb6409facdb8e54d9b2d573169b4"
     },
     "png": {
       "file": "fig6.png",
-      "sha256": "441e6b76c0761d620668040c527212b31c85fd8e6a03e8ec69998b3586775948"
+      "sha256": "a2032d622eb35ae545955eb6783d8177b89acf7ebccc484f3e8b5446f5b9c6f9"
     }
   },
   "source_csvs": [
@@ -24,5 +24,5 @@
       "sha256": "23c01c96f276e0f8f68f33bdcde77001c789ceeac94f33c089ebc1a4c8dc48cd"
     }
   ],
-  "notes": "Learned PPO schedulers vs Bayesian/RPE baselines under OU and telegraph drift."
+  "notes": "V3 print-size calibrated (sn-jnl) learned PPO schedulers vs Bayesian/RPE baselines under OU and telegraph drift."
 }

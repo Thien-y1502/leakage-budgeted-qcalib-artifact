@@ -2,20 +2,20 @@
   "stem": "fig4",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:42:57.639648+00:00",
+  "generated_utc": "2026-12-13T09:42:05.873755+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig4.pdf",
-      "sha256": "304511d3a27f56e4cc906428c77ce065189b28887adad90cf11f53d9832366b1"
+      "sha256": "633c7f55cac7fb60a5bddf09983c11b09c6c0541c76f4c4e139a58fa2d7cdf54"
     },
     "svg": {
       "file": "fig4.svg",
-      "sha256": "3a68ba3c86d48286bc7ca3389666c00befdaae75610aafedbe2cb972a42dd81b"
+      "sha256": "f23f97f6274d59dd7d099a270dcbd87c48191ec072ee21a83825ff1712ae49fe"
     },
     "png": {
       "file": "fig4.png",
-      "sha256": "4eb0dc6ebfe42e1f49b3af9794216acc96a19f28dca72758290bba922c1d354c"
+      "sha256": "a7c3a593664c90d9aaff6eee810149c914c90bf838fc653be569112742d99bb4"
     }
   },
   "source_csvs": [
@@ -24,5 +24,5 @@
       "sha256": "cc6b806e60fbe831722cb8cee02b17caf1fc8ebcb86f80223f4a74430e3ad5ac"
     }
   ],
-  "notes": "Accumulated-leakage ladder cutoff and transient peak-budget trade-off."
+  "notes": "V3 print-size calibrated (sn-jnl 2x1) accumulated-leakage ladder cutoff and transient peak-budget trade-off."
 }

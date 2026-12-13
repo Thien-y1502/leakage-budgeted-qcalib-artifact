@@ -13,10 +13,11 @@ from q1_figure_kit import OI, apply_style, export_figure, place_panel_top_legend
 
 
 def main() -> None:
-    apply_style("springer_snjnl", base_font=9.5, title_font=10.0, tick_font=9.0, legend_font=8.5)
+    # 2x1 stacked layout at exact sn-jnl width (5.086 in) so log-exponent superscripts >= 7.1 pt printed
+    apply_style("springer_snjnl", base_font=10.6, title_font=10.8, tick_font=10.4, legend_font=9.5)
     df = pd.read_csv(HERE / "plot_data.csv")
 
-    fig, ax = plt.subplots(1, 2, figsize=(6.35, 3.45), constrained_layout=True)
+    fig, ax = plt.subplots(2, 1, figsize=(5.08, 5.15), constrained_layout=True)
 
     style_axes(ax[0])
     for name, lbl, col, mk, ls in [
@@ -35,7 +36,7 @@ def main() -> None:
     ax[0].set_xlabel(r"Per-application leakage $\ell$")
     ax[0].set_ylabel(r"Compute-time MSE (rad$^2$)")
     ax[0].set_title("(a) Accumulated-leakage channel", loc="left")
-    place_panel_top_legend(ax[0], ncol=2, fontsize=8.5, pad=4.0)
+    place_panel_top_legend(ax[0], ncol=2, fontsize=9.4, pad=5.0, title_above=True)
 
     style_axes(ax[1])
     qb = df[df["panel"] == "b"].drop_duplicates(subset=["L"]).sort_values("L")
@@ -46,30 +47,30 @@ def main() -> None:
         l_val = row["L"]
         ns = int(row["design_ns"])
         y_mse = row["LB-DAT_mse"]
-        offset = (-10, 11) if ns not in (24, 48) else ((-26, 10) if ns == 24 else (-4, 12))
+        offset = (-12, 10) if ns not in (24, 48) else ((-28, 9) if ns == 24 else (0, 11))
         ax[1].annotate(f"{ns} ns", xy=(l_val, y_mse), xytext=offset,
-                       textcoords="offset points", fontsize=9.0, color=OI["blue"])
+                       textcoords="offset points", fontsize=9.8, color=OI["blue"])
 
     ax[1].set_xscale("log")
     ax[1].set_yscale("log")
     ax[1].set_xticks([1e-3, 3e-3, 1e-2])
     ax[1].set_xticklabels([r"$10^{-3}$", r"$3\times 10^{-3}$", r"$10^{-2}$"])
     ax[1].xaxis.set_minor_locator(plt.NullLocator())
-    ax[1].set_ylim(1.8e-5, 9.5e-4)
+    ax[1].set_ylim(1.8e-5, 1.05e-3)
     ax[1].set_yticks([2e-5, 5e-5, 1e-4, 2e-4, 5e-4])
     ax[1].set_yticklabels([r"$2\times 10^{-5}$", r"$5\times 10^{-5}$", r"$10^{-4}$", r"$2\times 10^{-4}$", r"$5\times 10^{-4}$"])
     ax[1].yaxis.set_minor_locator(plt.NullLocator())
     ax[1].set_xlabel(r"Peak leakage budget $L$")
     ax[1].set_ylabel(r"Compute-time MSE (rad$^2$)")
     ax[1].set_title("(b) Transient gate-speed channel", loc="left")
-    place_panel_top_legend(ax[1], ncol=2, fontsize=8.5, pad=4.0)
+    place_panel_top_legend(ax[1], ncol=2, fontsize=9.4, pad=5.0, title_above=True)
 
     export_figure(
         fig, HERE, "fig4",
         overleaf_pdf=PAPER_DIR / "overleaf_package" / "fig4.pdf",
         source_csvs=[HERE / "plot_data.csv"],
         preset="springer_snjnl",
-        notes="Accumulated-leakage ladder cutoff and transient peak-budget trade-off.",
+        notes="V3 print-size calibrated (sn-jnl 2x1) accumulated-leakage ladder cutoff and transient peak-budget trade-off.",
     )
 
 

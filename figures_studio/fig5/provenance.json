@@ -2,20 +2,20 @@
   "stem": "fig5",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:53:42.983858+00:00",
+  "generated_utc": "2026-12-13T09:42:09.626658+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig5.pdf",
-      "sha256": "3f93f791f2b6ec6dd7def9824eb998f54f4369478ddb8f7321a5fbc886b28c2d"
+      "sha256": "7214f8c6e940aef375efd1e35c9339fe4f75cf0436fe8314656adc37f92f5a5a"
     },
     "svg": {
       "file": "fig5.svg",
-      "sha256": "b8e5bf231e7b8c5aa9763a50d4959470a1865d4734be413612218a6d9e79c8bf"
+      "sha256": "0d605ae8806114e5eb32ceacc1a42b68a710c3c19baaf857c9b166e8a21f8afa"
     },
     "png": {
       "file": "fig5.png",
-      "sha256": "a9171b75c9a0c19069a9ef828c1936c0d97324b83afab81c98c1569535aa0575"
+      "sha256": "0f83de672e708477504670ab68cc90b23a00c0b2fba6231e6e2d7a479786e029"
     }
   },
   "source_csvs": [
@@ -24,5 +24,5 @@
       "sha256": "e0aea279bcecfaf2411901f9c442723372c4a50372db526dde3f189ece9659aa"
     }
   ],
-  "notes": "Mean coherent infidelity vs analytic necessary drift thresholds."
+  "notes": "V3 print-size calibrated (sn-jnl) mean coherent infidelity vs analytic necessary drift thresholds."
 }

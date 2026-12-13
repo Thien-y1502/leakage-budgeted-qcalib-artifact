@@ -2,20 +2,20 @@
   "stem": "fig3",
   "preset": "springer_snjnl",
   "style_version": "V2_LaTeX_Serif_Ortho",
-  "generated_utc": "2026-12-09T05:42:47.123044+00:00",
+  "generated_utc": "2026-12-13T09:42:02.353570+00:00",
   "dpi_png": 600,
   "outputs": {
     "pdf": {
       "file": "fig3.pdf",
-      "sha256": "fbc91abe673b59105fa0f948569485938a41f50937ecc456b1644ec9c148bdb1"
+      "sha256": "d884d7cec26702a94fcbd90d88448dfb6a512330a23f3275290725dc5015f260"
     },
     "svg": {
       "file": "fig3.svg",
-      "sha256": "9e40f1193663c303fc5029795f1c0200042162d69594de3b0b89d0965716e34d"
+      "sha256": "e1cdc48b2907051c2ded9ecab1f349fa4037a20e5e2fa3e2e41fa157d8086f95"
     },
     "png": {
       "file": "fig3.png",
-      "sha256": "ba2fe3094a3ed8f8ad5b5620c8fc126bea55e5d36ba3a63dd58b04abce9d9d34"
+      "sha256": "034ce7fe6c8a7183d579d28ed356e98470358af1f857b97634846cac48cf6c2e"
     }
   },
   "source_csvs": [
@@ -24,5 +24,5 @@
       "sha256": "1e5203950a0c858e6ab5913248bdd6ebec943e6e00cc2a4cf79aaaa5d11dd02d"
     }
   ],
-  "notes": "Compute-time MSE regimes, converse floor P_star, and efficiency eta."
+  "notes": "V3 print-size calibrated (sn-jnl) compute-time MSE regimes, converse floor P_star, and efficiency eta."
 }
