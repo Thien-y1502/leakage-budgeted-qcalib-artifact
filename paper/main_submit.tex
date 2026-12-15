@@ -1,0 +1,757 @@
+\documentclass[pdflatex]{sn-jnl}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts,amsthm,mathrsfs,mathtools}
+\usepackage{graphicx,booktabs,multirow,array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage[numbers,sort&compress]{natbib}
+\hypersetup{hypertexnames=false}
+\newcommand{\HS}{\mathcal H_S}
+\newcommand{\HM}{\mathcal H_M}
+\newcommand{\HB}{\mathcal H_B}
+\newcommand{\CP}{\mathcal E}
+\newcommand{\RT}{\mathrm{Tr}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\tdd}{D_{\mathrm{tr}}}
+\newcommand{\EL}{\mathcal L}
+\newcommand{\spr}{\operatorname{spr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\vecop}{\operatorname{vec}}
+\newcommand{\dLB}{d_{\mathrm{LB}}}
+\newcommand{\ep}{\varepsilon}
+\newcommand{\E}{\mathbb E}
+\theoremstyle{thmstyleone}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}{Lemma}
+\theoremstyle{thmstyletwo}
+\newtheorem{remark}{Remark}
+\theoremstyle{thmstylethree}
+\newtheorem{definition}{Definition}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\CC}{\mathcal{C}}
+\newcommand{\PP}{\mathcal{P}}
+\newcommand{\KL}{\mathcal{K}_L}
+\newcommand{\JS}{\widehat J_L}
+\newcommand{\Pstar}{P_{\star}}
+\newcommand{\tr}{\operatorname{Tr}}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\bra}[1]{\langle #1\rvert}
+\newcommand{\braket}[2]{\langle #1\vert #2\rangle}
+\theoremstyle{thmstyleone}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{thmstylethree}
+\newtheorem{assumption}{Assumption}
+
+\makeatletter
+\renewcommand{\@@coraddress}[2][]{%
+\g@addto@macro\auaddress{%
+     \stepcounter{affn}%
+     \xdef\@currentlabel{\theaffn}%
+     \jmkLabel{\theaffn}%
+     {\textsuperscript{#1*}\ #2.\par} }%
+}
+\renewcommand{\@@address}[2][]{%
+\g@addto@macro\auaddress{%
+     \stepcounter{affn}%
+     \xdef\@currentlabel{\theaffn}%
+     \jmkLabel{\theaffn}%
+     {\textsuperscript{#1}\ #2.\par} }%
+}
+\def\email#1{\global\advance\emailcnt by 1\relax%
+\if@corauemail%
+   \ifx\corrauthemail\@empty\else\g@addto@macro\corrauthemail{;\ }\fi%
+   \g@addto@macro\corrauthemail{\setcounter{footnote}{0}\textcolor{blue}{#1}}%
+\else%
+   \ifx\authemail\@empty\else\g@addto@macro\authemail{;\ }\fi%
+   \g@addto@macro\authemail{\setcounter{footnote}{0}\textcolor{blue}{#1}}%
+\fi}
+\makeatother
+
+\begin{document}
+\title[Leakage-budgeted calibration]{Leakage-Budgeted Information Limits\\ and Adaptive In-Situ Calibration\\ of Drifting Quantum Gates}
+\author*[1]{\fnm{Nguyen Minh} \sur{Tuan}}\email{minhtuan@ptit.edu.vn}
+\author[1]{\fnm{Bui Phi} \sur{Hung}}\email{n23dcat028@student.ptithcm.edu.vn}
+\author[1]{\fnm{Dang Huynh} \sur{Tan Hien}}\email{n23dcat022@student.ptithcm.edu.vn}
+\author*[1]{\fnm{Nguyen} \sur{Hong Son}}\email{sonngh@ptit.edu.vn}
+
+\affil*[1]{\orgdiv{Quantum Intelligence Algorithms Laboratory, Department of Information Security, Faculty of Information Technology},
+\orgname{Posts and Telecommunications Institute of Technology},
+\orgaddress{\city{Ho Chi Minh City}, \postcode{70000}, \country{Viet Nam}}}
+
+\abstract{\unboldmath Calibration probes compete with computation for time while error-amplifying sequences populate noncomputational levels. This study derives a policy-independent converse linking worst-input transient leakage caps to drifting-gate calibration MSE and infidelity across all classical-record controllers, including Bayesian, neural, and variational quantum policies. Two ceilings follow: an accumulated-depth cutoff ending coherent amplification, and a transient pulse-speed law scaling inversely with the square root of the leakage cap. On a simulated three-level transmon ($10^{-3}$ cap), the shortest admissible DRAG pulse is $48$\,ns ($0.999300$/$0.998600$ fidelities). Depth-adaptive Bayesian tracking then beats depth-one Bayesian and RPE-Kalman baselines at $D\in\{0.1,1,10\}$\,rad$^2$/s, matches depth-one at $D\ge 100$\,rad$^2$/s, and beats thirty PPO runs under OU and telegraph drift. Live Ojanvu Planck 2 runs ($14$ jobs, $1{,}400$ shots) verify finite-shot Fisher precision ($0.111$ vs.\ $0.100$\,rad Cram\'er--Rao SE), $400/400$ echo survival, and Bayesian convergence on optical hybrid hardware. These optical results stay separate from simulated OpenQASM 3.0 superconducting benchmarks.}
+\keywords{quantum calibration, superconducting transmon, leakage, adaptive probing, drift tracking, Bayesian Cram\'er--Rao bound}
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+
+Superconducting processors experience continuous drift in qubit frequencies, drive amplitudes, and conditional phases, degrading executed gates between offline calibrations \cite{proctor2020,berritta2025,berritta2026}. Maintaining low coherent error requires interleaved in-situ probes that consume execution time and risk populating noncomputational transmon levels \cite{koch2007,haupt2023}. Because leakage errors propagate across stabilizer rounds and evade standard computational-subspace correction, calibration protocols must balance information acquisition against both temporal drift and out-of-subspace population \cite{chen2026,xin2026}.
+
+DRAG pulse shaping \cite{motzoi2009,gambetta2011} and multi-photon control \cite{gao2026} suppress off-resonant excitation. Closed-loop tracking builds on robust phase estimation (RPE) \cite{kimmel2015}, Bayesian rejection filtering \cite{wiebe2016}, FPGA Hamiltonian tracking \cite{berritta2025}, and fast-feedback or syndrome-driven recalibration \cite{magann2026,sivak2026}. Related trade-offs between approximation fidelity, stability, and operational cost also arise in physics-informed neural PDE solvers and adaptive resource scheduling \cite{tuan2025ijtp,tuan2025zamp,tuan2025cciot,tuan2026cpe}. Yet prior calibration studies treat leakage as a soft penalty, post-select leaked shots, or fix probe depths without deriving a policy-independent performance ceiling under hard physical leakage caps.
+
+Three coupled obstructions limit error-amplifying calibration. First, (1) deeper gate repetitions amplify Fisher sensitivity quadratically ($k^2$) while extending probe duration and accumulating transient and persistent $\ket{2}$ population. Second, (2) stochastic drift injects phase variance continuously during probe and compute windows \cite{tsang2011,berry2015}. Third, (3) sinusoidal likelihoods introduce branch-reflection and $2\pi/k$ aliasing whenever uncertainty exceeds the monotonic window.
+
+This study resolves these obstructions via a closed-loop converse grounded in three-level transmon physics and supported by both physical single-qubit optical hardware measurements and superconducting circuit-level simulations. Defining the leakage-budgeted calibration information rate $\JS$ yields an exact integral balance and compute-time MSE lower bound $\Pstar$ for Ornstein--Uhlenbeck (OU) drift \cite{tichavsky1998}, uniform across all classical-record controllers including variational quantum-circuit (VQC) actors. The theory exposes two physical leakage ceilings: an accumulated-loss cutoff eliminating coherent amplification above depth one, and a transient scaling $\Lambda_1^{\rm peak} \simeq C_{\rm tr}/(\alpha\tau_g)^2$ ($C_{\rm tr}=4.2998$). That scaling selects $48$\,ns as the shortest admissible DRAG pulse ($9.77\times 10^{-4}$ peak leakage; $F_e\in\{0.999300,0.998600\}$). Guided by this converse, the leakage-budgeted depth-adaptive tracker (LB-DAT) dynamically balances drift-adjusted Fisher rate and reflection safety. Across five held-out trajectories per drift regime, LB-DAT beats Bayes-k1 and RPE-Kalman at $D\in\{0.1,1,10\}$\,rad$^2$/s (peaking at $\eta=0.436$ at $D=0.1$). LB-DAT collapses to single-depth parity at $D\ge 100$\,rad$^2$/s and beats thirty PPO runs across stationary and telegraph-jump drift.
+
+To bridge analytical bounds and real-device metrology without blurring hardware boundaries, the experimental study pairs two strictly separated validation layers. First, a live $1{,}400$-shot ($14$-job) physical single-qubit calibration and longitudinal tracking campaign ran on the room-temperature optical quantum-classical hybrid processor Ojanvu Planck 2. Those runs validate finite-shot Fisher estimation error, echo survival, readout symmetry, and real-time Bayesian posterior contraction directly on hardware measurement counts. Second, a portable suite of thirteen barrier-protected OpenQASM 3.0 superconducting calibration circuits was simulated under Qiskit Aer with published Garnet-class and Cepheus-class $T_1$, $T_2$, and asymmetric readout parameters. Those simulations verify depth-ladder contrast decay and contrast leakage-masked tracking against an unmasked estimator biased by dispersive $\ket{2}\to\ket{1}$ misclassification.
+
+The analysis develops in four parts. Section~\ref{sec:theory} establishes the leakage-budgeted converse and architecture invariance via $\JS$ (Definition~\ref{def:rate}), the converse bound $\Pstar$ (Theorem~\ref{thm:converse}), classical-record VQC invariance (Corollary~\ref{cor:policy}), coherent-infidelity thresholds $D_{\rm crit}^{\rm avg}$ (Corollary~\ref{cor:infid}), and Gaussian-equivalent near-tightness (Proposition~\ref{prop:tight}). Sections~\ref{sec:theory} and~\ref{sec:results} then characterize both physical leakage channels on the simulated three-level transmon, proving a single-depth cutoff (Corollary~\ref{cor:amplification}, Figure~\ref{fig:leakage}a) and verifying transient pulse-speed scaling (Figure~\ref{fig:physics-duration}, Figure~\ref{fig:leakage}b). Sections~\ref{sec:method} and~\ref{sec:results} formulate depth-adaptive tracking in Algorithm~\ref{alg:lbdat}, showing multi-fold intermediate-drift gains with zero masked violations (Figure~\ref{fig:regimes}, Tables~\ref{tab:main-regimes}--\ref{tab:paired}). Those sections also test thirty constrained MLP and VQC PPO runs under OU and telegraph drift (Figure~\ref{fig:rl}, Table~\ref{tab:rl_telegraph}). Finally, Section~\ref{sec:hardware} reports live Ojanvu Planck 2 hardware validation and simulated OpenQASM 3.0 superconducting circuit benchmarks (Figure~\ref{fig:hardware}, Tables~\ref{tab:hardware_receipts}--\ref{tab:aer_validation}), followed by explicit physical validity boundaries in Section~\ref{sec:scope}.
+
+\section{Related Work and Technical Positioning}\label{sec:related}
+
+Adaptive phase estimation extracts coherent parameters via deterministic RPE ladders \cite{kimmel2015}, Bayesian rejection filtering \cite{wiebe2016}, and low-depth quantum signal processing \cite{dong2025,direkci2026}. Under continuous drift, dynamic limits follow recursive posterior Cram\'er--Rao inequalities \cite{tichavsky1998} and continuous waveform bounds ($N^{-2/3}$ scaling \cite{tsang2011,berry2015}), which serve here as established analytical benchmarks. The present work adapts recursive Bayesian bounds to discrete time-multiplexed gate calibration under finite probe tables and hard peak-leakage constraints.
+
+On superconducting devices, transient $\ket{2}$ excitation limits fast control \cite{koch2007}. DRAG pulses suppress first-order $\ket{1}\leftrightarrow\ket{2}$ leakage \cite{motzoi2009,gambetta2011}, sub-$10$\,ns protocols exploit multi-photon cancellation \cite{gao2026}, and hardware resets or measurement-based leakage reduction units purge residual population \cite{chen2026,xin2026}. Because endpoint population can vanish despite large mid-pulse excursions \cite{haupt2023,lancaster2026}, admissibility requires capping worst-input peak leakage $\Lambda_1^{\rm peak}\le L$. Real-time hardware trackers cover spectral detection \cite{proctor2020}, spectator qubits \cite{majumder2020}, FPGA Bayesian frequency/relaxation trackers \cite{berritta2025,berritta2026}, shot-by-shot feedback \cite{magann2026}, QEC noise estimation \cite{bhardwaj2026}, graybox calibration \cite{pathumsoot2026}, and non-Markovian optimization \cite{qian2026}. Those protocols generally fix probe schedules or treat leakage via post-selection. Likewise, RL controllers for tuning and pulse synthesis \cite{sivak2026,vanstraaten2025,niu2019,baum2021,ernst2025,jaouadi2026} (and analogous hybrid neural/resource trade-offs \cite{tuan2025ijtp,tuan2025zamp,tuan2025cciot,tuan2026cpe}) operate strictly on classical measurement records and cannot surpass the classical-filtration converse. These distinctions across physical settings and guarantees are summarized in Table~\ref{tab:prior}.
+
+\begin{table}[ht!]
+\caption{Closest-work positioning matrix contrasting physical setting, observation access, leakage handling, and guarantees across prior literature.}\label{tab:prior}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{p{1.9cm}p{1.9cm}p{2.05cm}p{1.85cm}p{2.35cm}}
+\toprule
+Study & Physical setting & Access / policy & Leakage handling & Fundamental guarantee \\
+\midrule
+Kimmel et al.\ \cite{kimmel2015} & Static gate calib. & Fixed RPE ladder & Unmodeled & Heisenberg static scaling \\
+Berry et al.\ \cite{berry2015} & Optical waveform & Continuous flux & None & $N^{-2/3}$ Bell--Ziv--Zakai \\
+Haupt \& Egger \cite{haupt2023} & Restless gates & Markov amplification & Modeled loss & Sensitivity analysis only \\
+Berritta et al.\ \cite{berritta2025} & Flux transmon & FPGA Bayes tracker & Post-selected & Empirical tracking only \\
+Dong et al.\ \cite{dong2025} & Low-depth gates & QSPE circuits & None & Static Cram\'er--Rao \\
+Ernst et al.\ \cite{ernst2025} & Offline pulse & Constrained deep RL & Signal/time bounds & Offline optimization \\
+Magann et al.\ \cite{magann2026} & Drifting QEC & Fast-feedback updates & None stated & Protocol design \\
+Sivak et al.\ \cite{sivak2026} & Hardware QEC & RL on detection & Pulse design & Empirical steerability \\
+Present study & Transmon sim + live optical HW & Classical-record depth & Hard peak mask & Policy converse $\Pstar$, $D_{\rm crit}^{\rm avg}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Quantum System, Information Boundary, and Safety Constraints}\label{sec:physics}
+
+\subsection{Driven three-level transmon and peak leakage}
+
+To ground probe parameters in realistic superconducting dynamics, a weakly anharmonic transmon \cite{koch2007} is modeled in the truncated oscillator basis $\{\ket{0},\ket{1},\ket{2}\}$ with ladder operator $a$, number operator $n=a^{\dagger}a$, and anharmonicity $\alpha/(2\pi)=-0.22$\,GHz. The orthogonal projectors $\Pi_{\mathrm{c}}=\ket{0}\bra{0}+\ket{1}\bra{1}$ and $\Pi_{\ell}=I-\Pi_{\mathrm{c}}$ partition the Hilbert space into the computational sector $\mathcal{H}_{\mathrm{c}}$ and the leakage state $\ket{2}$. Under a rotating-wave approximation, the driven transmon Hamiltonian is
+\begin{equation}
+\frac{H(t)}{\hbar}=\frac{\alpha}{2}n(n-I)+\Delta n +\frac{\Omega_x(t)}{2}(a+a^{\dagger})+\frac{i\Omega_y(t)}{2}(a^{\dagger}-a),
+\label{eq:hamiltonian}
+\end{equation}
+where $\Delta$ is the drive detuning and $\Omega_x(t)$, $\Omega_y(t)$ are the in-phase and quadrature control envelopes. For a target $X(\pi/2)$ gate of duration $\tau_g$, the shifted Gaussian DRAG waveforms are parameterized as
+\begin{align}
+ g_{\tau_g}(t)&=\exp\!\left[-\frac{(t-\tau_g/2)^2}{2(\tau_g/4)^2}\right]-\exp(-2), \label{eq:pulse-g}\\
+ \Omega_x(t;\epsilon)&=\frac{\pi(1+\epsilon)}{2\int_0^{\tau_g}g_{\tau_g}(s)\,\dd s}\,g_{\tau_g}(t), \label{eq:pulse-x}\\
+ \Omega_y(t;\epsilon)&=-\frac{\beta}{\alpha}\frac{\dd\Omega_x(t;\epsilon)}{\dd t}, \label{eq:pulse-y}
+\end{align}
+where $\epsilon$ denotes a relative amplitude perturbation corresponding to coherent over-rotation $e\approx (\pi/2)\epsilon$ in the calibrated limit under Equations~\eqref{eq:pulse-g}--\eqref{eq:pulse-y}. Nominal optimization fixes $\Delta$, the DRAG coefficient $\beta$, and pre-/post-gate virtual-$Z$ phases at $\epsilon=0$ prior to tracking; nominal optimization does not grant access to subsequent time-varying drift.
+
+Dissipative evolution combines Equation~\eqref{eq:hamiltonian} with amplitude damping at rate $T_1^{-1}$ and pure dephasing at rate $T_\phi^{-1}$. The corresponding continuous-time Lindblad master equation is
+\begin{equation}
+ \dot\rho=-\frac{i}{\hbar}[H(t),\rho]+\frac{1}{T_1}\mathcal D[a]\rho+\frac{2}{T_\phi}\mathcal D[n]\rho,\qquad
+ \mathcal D[L]\rho=L\rho L^{\dagger}-\frac12\{L^{\dagger}L,\rho\},
+ \label{eq:lindblad}
+\end{equation}
+implemented numerically via midpoint unitary propagation followed by discrete truncated-oscillator amplitude-damping Kraus and number-dephasing maps.
+
+Because transient higher-level occupation can occur mid-pulse even when coherent return suppresses terminal leakage, pulse admissibility is governed by the worst-input peak leakage over the computational subspace:
+\begin{equation}
+ \Lambda_{1}^{\rm peak}(\tau_g,\epsilon)=
+ \max_{0\le t\le \tau_g}\;\sup_{\ket\psi\in\mathcal H_{\rm c},\;\|\psi\|=1}
+ \tr\left[\Pi_{\ell}\,\mathcal E_{0:t}(\ket\psi\bra\psi)\right],
+ \label{eq:peak}
+\end{equation}
+evaluated at each time step as the largest eigenvalue of the $2\times 2$ leakage quadratic form restricted to $\mathcal{H}_{\mathrm{c}}$. Executed gate quality relative to $U_{\rm tar}=\exp(-i\pi\sigma_x/4)$ is measured by the computational entanglement fidelity
+\begin{equation}
+ F_e(\mathcal E,U_{\rm tar})=\bra\Phi (I\otimes U_{\rm tar}^{\dagger})\,
+ (I\otimes\mathcal E)(\ket\Phi\bra\Phi)\,
+ (I\otimes U_{\rm tar})\ket\Phi,
+ \quad \ket\Phi=\frac{\ket{00}+\ket{11}}{\sqrt2}.
+ \label{eq:fidelity}
+\end{equation}
+As illustrated in Figure~\ref{fig:hero}a, shortening $\tau_g$ lowers decoherence exposure in Equation~\eqref{eq:lindblad} but drives stronger virtual $\ket{1}\dashrightarrow\ket{2}$ excursions under Equation~\eqref{eq:peak}. This trade-off creates a direct physical floor on admissible gate speed, plotted alongside the separated dual validation platforms below the transmon block.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig1.pdf}
+\caption{Transmon physical leakage constraint, classical-record adaptive loop, and separated dual validation platforms. Panel (a) pairs the driven three-level transmon ($\alpha/(2\pi)=-0.22$\,GHz, Gaussian DRAG quadratures $\Omega_x,\Omega_y$, transient floor $\tau_{\min}(10^{-3})=47.4$\,ns) with the closed-loop classical-record architecture across information boundary $\mathcal{H}_t$: outcomes $Y_t\in\{0,1,\perp\}$ update the $257$-node Gaussian filter $(m_t,P_t)$, apply mask $\mathcal{K}_L$ and ambiguity guard $k_t\sigma_t\le\pi/6$, and obey $\mathcal{E}_{\mathcal{C}}(\pi)\ge\Pstar(\JS)$ (Theorem~\ref{thm:converse}, Corollary~\ref{cor:policy}). Panel (b) contrasts the two separated validation platforms: simulated three-level DRAG peak leakage ($\Lambda_1^{\rm peak}=1.41\times 10^{-3}$ at inadmissible $40$\,ns vs.\ $9.77\times 10^{-4}$ at safe $48$\,ns alongside $13$ OpenQASM 3.0 benchmarks) and live Ojanvu Planck 2 optical single-qubit hardware runs ($14$ jobs, $1{,}400$ shots, $0.111$\,rad RMSE vs.\ $0.100$\,rad Cram\'er--Rao SE, $400/400$ echo survival, and sequential Bayesian posterior contraction $\sigma_k$).}\label{fig:hero}
+\end{figure}
+
+\subsection{Stochastic drift, classical-record boundary, and safety endpoints}
+
+Let $\theta(t)\in\R$ denote latent coherent error and $u(t)$ the applied correction, giving residual $e(t)=\theta(t)-u(t)$ under OU drift:
+\begin{equation}
+ \dd\theta(t)=-\gamma\theta(t)\,\dd t+\sqrt D\,\dd W(t),\qquad
+ |u(t)|\le u_{\max}<\pi,
+ \label{eq:ou}
+\end{equation}
+with diffusion $D>0$, reversion $\gamma\ge 0$ ($\sigma_\infty^2=D/(2\gamma)$, fixed at $\sigma_\infty=0.3$\,rad via $\gamma=D/(2\sigma_\infty^2)$; $\gamma=0$ recovers Brownian drift). Time $[0,T]$ is partitioned into fixed interleaved probe blocks $\mathcal{P}$ ($T_p$) and compute blocks $\mathcal{C}$ ($T_c$), with probe fraction $\rho=T_p/(T_p+T_c)$. Each depth-$k$ shot executes $k$ corrected gates plus measurement/reset duration $\tau_m$, taking
+\begin{equation}
+ \tau(k)=k\tau_g+\tau_m.
+ \label{eq:probe-duration}
+\end{equation}
+Operating strictly on the classical side of $\mathcal{H}_t$, the controller observes $Y\in\{0,1,\perp\}$ ($\perp$: heralded leakage; $0,1$: computational outcomes) under
+\begin{align}
+ \Pr(Y=\perp\mid\theta,u,k)&=\lambda_k,\label{eq:obs-leak}\\
+ \Pr(Y=1\mid Y\ne\perp,\theta,u,k,\phi)&=\frac{1+V_k\cos(k e+\phi)}{2},
+ \label{eq:obs-binary}
+\end{align}
+with contrast $V_k\in(0,1)$ and state-independent leakage $\lambda_k\in[0,1]$ (fixing $\phi=-\pi/2$ numerically). Control minimizes compute-time squared error
+\begin{equation}
+ \mathcal E_{\CC}(\pi)=\frac{1}{T_c}\int_{\CC}\E_{\pi}\!\left[(\theta(t)-u(t))^2\right]\dd t,
+ \label{eq:objective}
+\end{equation}
+subject to hard per-probe admissibility and total probe-time budget
+\begin{equation}
+ k\in\KL=\{j\in\mathbb N:\Lambda_j\le L\},\qquad \sum_{i}\tau(k_i)\le T_p,
+ \label{eq:hard-budget}
+\end{equation}
+evaluating the compute-time objective in Equation~\eqref{eq:objective} under the hard leakage cap $L=10^{-3}$ in Equation~\eqref{eq:hard-budget}. Executed quality is separately diagnosed by coherent infidelity $1-F_e^{\rm coh}=\sin^2(e/2)$, and a complete mapping of variables across the information boundary is provided in Table~\ref{tab:symbols}.
+
+\begin{table}[ht!]
+\caption{Physics-to-information symbol map linking Hamiltonian control, calibrated probes, and estimation variables.}\label{tab:symbols}
+\centering\scriptsize\setlength{\tabcolsep}{1.9pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.78cm}>{\raggedright\arraybackslash}p{2.04cm}>{\raggedright\arraybackslash}p{2.70cm}>{\raggedright\arraybackslash}p{2.62cm}@{}}
+\toprule
+Symbol & Domain / Unit & Physical / mathematical meaning & Availability / source \\
+\midrule
+$\alpha,\Delta$ & $-0.22\cdot 2\pi$\,GHz; rad/ns & Transmon anharmonicity, detuning & Nominal (Equation~\eqref{eq:hamiltonian}) \\
+$\Omega_x,\Omega_y$ & rad/ns & Gaussian and DRAG envelopes & Calibrated (Equations~\eqref{eq:pulse-x}--\eqref{eq:pulse-y}) \\
+$\tau_g,\tau_m$ & ns; $\mu$s & Gate ($48$\,ns) and readout ($1$\,$\mu$s) & Spec (Equation~\eqref{eq:probe-duration}) \\
+$\Lambda_1^{\rm peak},\Lambda_k$ & $[0,1]$ & Worst-input peak $\ket{2}$ population & Masked pre-execution \\
+$L,\ell$ & $[0,1]$ ($L=10^{-3}$) & Peak cap and per-gate loss & Prescribed / sweep \\
+$V_k,\lambda_k$ & $(0,1)$; $[0,1]$ & Contrast and terminal leakage & Table (Equation~\eqref{eq:obs-binary}) \\
+$\theta,u,e$ & rad; $|u|\le u_{\max}<\pi$ & Latent drift, action, residual & $\theta,e$ hidden; $u\in\mathcal{H}_t$ \\
+$D,\gamma,\sigma_\infty$ & rad$^2$/s; s$^{-1}$; rad & OU diffusion, reversion, std ($0.3$) & Drift (Equation~\eqref{eq:ou}) \\
+$F_k,\widetilde F_k,\JS$ & rad$^{-2}$; rad$^{-2}$s$^{-1}$ & Fisher bound, drift score, rate & Definition~\ref{def:rate} \\
+$\rho,T_p,T_c$ & $(0,1)$; s; s & Probe fraction ($0.1$), durations & Schedule ($\mathcal{P},\mathcal{C}$) \\
+$\Pstar,\eta,$ $D_{\rm crit}^{\rm avg}$ & rad$^2$; $(0,1]$; rad$^2$/s & Converse, efficiency, infidelity limit & Theorem~\ref{thm:converse}, Corollary~\ref{cor:infid} \\
+$m_t,P_t,\sigma_t,\kappa$ & rad; rad$^2$; rad; $\pi/6$ & Filter moments, reflection guard & Algorithm~\ref{alg:lbdat} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Leakage-Budgeted Information Limits and Converse Theory}\label{sec:theory}
+
+\subsection{Admissible Fisher information and dual leakage laws}
+
+Differentiating Equations~\eqref{eq:obs-leak}--\eqref{eq:obs-binary} at $x=ke+\phi$ yields local Fisher information
+\begin{equation}
+ \mathcal{I}_k(e,\phi)=\frac{(1-\lambda_k)k^2V_k^2\sin^2 x}{1-V_k^2\cos^2 x}\le (1-\lambda_k)k^2V_k^2 \equiv F_k,
+ \label{eq:shot-information}
+\end{equation}
+where equality holds locally at $x=\pi/2$. While repetition amplifies sensitivity via $k^2$, leakage, decoherence, and duration $\tau(k)$ jointly cap information rate.
+
+\begin{definition}[Leakage-budgeted information rate]\label{def:rate}
+For peak budget $L>0$ and probe family $\{(F_k,\Lambda_k,\tau(k))\}_{k\ge1}$, the admissible depth set and maximal locally available information rate (in rad$^{-2}$s$^{-1}$) are
+\begin{equation}
+ \KL=\{k\in\mathbb N:\Lambda_k\le L\},\qquad
+ \JS=\max_{k\in\KL}\frac{F_k}{k\tau_g+\tau_m},
+ \label{eq:rate}
+\end{equation}
+with $\JS=0$ when $\KL=\emptyset$.
+\end{definition}
+
+Under accumulated independent per-gate loss $\ell$ and exponential contrast decay $V_k=v_0\exp(-k\tau_g/T_\phi^{\rm eff})$,
+\begin{align}
+ \lambda_k=\Lambda_k=1-(1-\ell)^k,\quad
+ k_L&=\left\lfloor\frac{\log(1-L)}{\log(1-\ell)}\right\rfloor,\quad \KL=\{1,\dots,k_L\},\label{eq:leakage-ladder}\\
+ h(k)&=\frac{v_0^2 k^2(1-\ell)^k\exp(-2k\tau_g/T_\phi^{\rm eff})}{k\tau_g+\tau_m},\quad
+ \JS=\max_{1\le k\le k_L}h(k),
+ \label{eq:rate-depth}
+\end{align}
+isolating the structural trade-offs behind the simulated transmon table.
+
+\begin{lemma}[Unimodality of the depth information rate]\label{lem:concave}
+For $0\le\ell<1$, $\tau_g>0$, $\tau_m\ge0$, and $T_\phi^{\rm eff}>0$, the continuous extension of $h(k)$ in Equation~\eqref{eq:rate-depth} is strictly log-concave for $k>0$. The unconstrained maximizer $k_c$ satisfies
+\begin{equation}
+ \frac{2}{k_c}-\frac{\tau_g}{k_c\tau_g+\tau_m}=\frac{2\tau_g}{T_\phi^{\rm eff}}-\log(1-\ell),
+ \label{eq:kc}
+\end{equation}
+and the constrained integer optimum lies among nearest feasible integers to $\min(k_c,k_L)$.
+\end{lemma}
+\begin{proof}
+Differentiating gives
+\begin{equation}
+ \frac{\dd^2}{\dd k^2}\log h(k)=-\frac{2}{k^2}+\frac{\tau_g^2}{(k\tau_g+\tau_m)^2}<0,
+ \label{eq:logconcave}
+\end{equation}
+since $\tau_g/(k\tau_g+\tau_m)\le 1/k$ for $\tau_m\ge0$; hence Equation~\eqref{eq:logconcave} guarantees a unique continuous maximum (Equation~\eqref{eq:kc}) and integer optimum adjacent to $\min(k_c,k_L)$.
+\end{proof}
+
+When $k_L\le k_c$ with $k_L\tau_g\ll T_\phi^{\rm eff}$, $\tau_m\ll k_L\tau_g$, and $\ell\ll L\ll 1$, $k_L\approx L/\ell$ yields
+\begin{equation}
+ \JS\approx\frac{v_0^2 k_L}{\tau_g}\approx\frac{v_0^2 L}{\ell\tau_g}.
+ \label{eq:leak-rate-scaling}
+\end{equation}
+Conversely, large $\ell$ eliminates coherent amplification:
+
+\begin{corollary}[Loss of admissible coherent amplification]\label{cor:amplification}
+Under Equation~\eqref{eq:leakage-ladder} with $0<\ell\le L<1$, an all-integer family or the sparse geometric ladder $\mathcal K_{\rm test}=\{1,5,9,17,33,65,129,257,513\}$ collapses to $\KL=\{1\}$ whenever, respectively,
+\begin{align}
+ \ell&>1-\sqrt{1-L},\label{eq:cutoff-integer}\\
+ \ell&>1-(1-L)^{1/5}\quad(\text{for }\mathcal{K}_{\rm test}).
+ \label{eq:cutoff-sparse}
+\end{align}
+\end{corollary}
+\begin{proof}
+Excluding $k=2$ requires $1-(1-\ell)^2>L$, and excluding $k=5$ in $\mathcal{K}_{\rm test}$ requires $1-(1-\ell)^5>L$.
+\end{proof}
+
+At $L=10^{-3}$, Equations~\eqref{eq:cutoff-integer}--\eqref{eq:cutoff-sparse} in Corollary~\ref{cor:amplification} predict cutoffs $\ell\approx 2.0008\times 10^{-4}$ ($\mathcal{K}_{\rm test}$) and $5.0013\times 10^{-4}$ (all-integer). Complementarily, fast pulses incur transient excitation scaling as $(\Omega_{\max}/\alpha)^2$ with $\Omega_{\max}\propto 1/\tau_g$:
+\begin{equation}
+ \Lambda_1^{\rm peak}(\tau_g)\simeq\frac{C_{\rm tr}}{(\alpha\tau_g)^2},\qquad
+ \tau_{\min}(L)\simeq\frac{\sqrt{C_{\rm tr}/L}}{|\alpha|}.
+ \label{eq:transient}
+\end{equation}
+
+\subsection{Compute-time converse, policy invariance, and tightness}
+
+To convert $\JS$ into an achievable-error lower bound, let $P(t)$ track the inverse posterior Fisher information under the OU law of Equation~\eqref{eq:ou} from a Gaussian prior $P(0)=P_0$:
+\begin{equation}
+ \dot P(t)=D-2\gamma P(t),\qquad
+ \frac{1}{P(t_i^+)}=\frac{1}{P(t_i^-)}+I_i,
+ \label{eq:information-flow}
+\end{equation}
+where $I_i\ge 0$ is the history-averaged conditional Fisher information jump at probe endpoint $t_i$.
+
+\begin{lemma}[Integral information balance]\label{lem:balance}
+Suppose $P(t)>0$ obeys Equation~\eqref{eq:information-flow} on $[0,T]$ with $P_0\le D/(2\gamma)$ when $\gamma>0$ (or finite $P_0>0$ when $\gamma=0$) and finitely many nonnegative jumps $I_i$. For any measurable compute set $\CC\subseteq[0,T]$ of length $T_c>0$,
+\begin{equation}
+ \frac{1}{T_c}\int_{\CC}P(t)\,\dd t
+ \ge\Pstar\!\left(D,\gamma,\frac{\sum_i I_i+P_0^{-1}}{T_c}\right),\quad
+ \Pstar(D,\gamma,R)=\frac{D}{\gamma+\sqrt{\gamma^2+DR}}.
+ \label{eq:info-balance}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Define $g(t)=1/P(t)$. Between observation jumps, $\dot g(t)=-q(t)$ where $q(t)=Dg(t)^2-2\gamma g(t)$. Because OU prediction preserves $P(t)\le D/(2\gamma)$ when $P_0\le D/(2\gamma)$ and information jumps only reduce $P(t)$, nonnegativity $q(t)\ge 0$ holds throughout $[0,T]$ (for $\gamma=0$, $q(t)=Dg(t)^2\ge 0$ unconditionally). Integrating over $[0,T]$ and summing jumps gives
+\begin{equation}
+ \int_{\CC}q(t)\,\dd t\le \int_0^T q(t)\,\dd t=\sum_i I_i+P_0^{-1}-P(T)^{-1}\le \sum_i I_i+P_0^{-1}.
+ \label{eq:q-sum}
+\end{equation}
+Writing $m_j=T_c^{-1}\int_{\CC}g(t)^j\,\dd t$ and $R=(\sum_i I_i+P_0^{-1})/T_c$, Equation~\eqref{eq:q-sum} gives $Dm_2-2\gamma m_1\le R$. By Jensen's inequality $m_2\ge m_1^2$, yielding $Dm_1^2-2\gamma m_1-R\le 0$ and hence $m_1\le (\gamma+\sqrt{\gamma^2+DR})/D$. Applying Jensen's inequality to the convex map $x\mapsto 1/x$ yields $T_c^{-1}\int_{\CC}P(t)\,\dd t\ge m_1^{-1}$, proving Equation~\eqref{eq:info-balance}.
+\end{proof}
+
+\begin{theorem}[Compute-time calibration converse for a fixed schedule]\label{thm:converse}
+Assume the OU drift in Equation~\eqref{eq:ou} with Gaussian prior $0<P_0\le D/(2\gamma)$ ($\gamma>0$) or $0<P_0<\infty$ ($\gamma=0$), the differentiable heralded observation family in Equations~\eqref{eq:obs-leak}--\eqref{eq:obs-binary} with state-independent leakage, a finite admissible depth ladder $\KL$, and predetermined probe and compute sets $(\mathcal{P},\CC)$ satisfying Equation~\eqref{eq:hard-budget}. Every estimator and correction policy measurable with respect to past outcomes and independent internal randomization obeys
+\begin{equation}
+ \mathcal E_{\CC}(\pi)\ge
+ \Pstar\!\left(D,\gamma,\frac{\JS T_p+P_0^{-1}}{T_c}\right).
+ \label{eq:converse}
+\end{equation}
+As $T\to\infty$ with fixed probe fraction $\rho=T_p/(T_p+T_c)\in(0,1)$, the effective information rate converges to $R=\rho\JS/(1-\rho)$.
+\end{theorem}
+\begin{proof}
+Conditional on the classical observation history before a shot, the selected depth $k_i$, quadrature $\phi_i$, and correction $u_i$ are fixed quantities, so Equation~\eqref{eq:shot-information} bounds the per-shot Fisher information by $F_{k_i}$. Because each shot duration $\tau(k)=k\tau_g+\tau_m$ is an integer multiple of the common time unit $\gcd(\tau_g,\tau_m)$ ($8$\,ns for $\tau_g=48$\,ns and $\tau_m=1000$\,ns), every adaptive stopping endpoint embeds onto a fixed deterministic grid, and instantaneous-state observation Fisher information upper-bounds finite-duration trajectory-averaged likelihoods. Invoking the recursive posterior Cram\'er--Rao inequality for Gaussian OU transitions \cite{tichavsky1998} on that grid gives $\E_{\pi}[e(t)^2]\ge P(t)$ at every $t$, where $I_i$ is the history-averaged Fisher contribution at each grid point (zero when no shot concludes). Independent controller randomization adds zero information about $\theta(t)$. Applying Equation~\eqref{eq:hard-budget} and Definition~\ref{def:rate} yields
+\begin{equation}
+ \sum_i I_i\le\sum_i\E[F_{k_i}]
+ \le\JS\sum_i\E[\tau(k_i)]\le\JS T_p.
+ \label{eq:budget-to-info}
+\end{equation}
+Substituting Equation~\eqref{eq:budget-to-info} into Lemma~\ref{lem:balance} and using the monotonicity of $\Pstar(D,\gamma,R)$ in $R$ yields Equation~\eqref{eq:converse}. Dividing numerator and denominator of $(\JS T_p+P_0^{-1})/T_c$ by $T$ yields the asymptotic rate $R=\rho\JS/(1-\rho)$.
+\end{proof}
+
+In the Wiener limit ($\gamma=0$) combined with Equation~\eqref{eq:leak-rate-scaling}, Theorem~\ref{thm:converse} yields the explicit scaling laws
+\begin{equation}
+ \mathcal E_{\CC}\ge\sqrt{\frac{D(1-\rho)}{\rho\JS}}\gtrsim\sqrt{\frac{D\ell\tau_g(1-\rho)}{v_0^2 L\rho}},
+ \label{eq:wiener-leak-floor}
+\end{equation}
+showing that calibration MSE scales inversely with the square root of the leakage allowance $L$ in the leakage-limited regime. Theorem~\ref{thm:converse} also establishes an architecture-independent ceiling for learned controllers.
+
+\begin{corollary}[Policy architecture cannot bypass a fixed information ceiling]\label{cor:policy}
+Under the classical observation boundary and fixed-schedule conditions of Theorem~\ref{thm:converse}, Equation~\eqref{eq:converse} holds uniformly across all measurable controller architectures. In particular, a variational quantum-circuit policy parameterized on classical belief features obeys the identical lower bound as classical neural and Bayesian controllers.
+\end{corollary}
+\begin{proof}
+Every controller receiving only classical outcomes $\{Y_s\}_{s<t}$ and internal randomization generates decisions measurable with respect to the identical filtration $\mathcal{H}_t$. Because Theorem~\ref{thm:converse} depends solely on $\mathcal{H}_t$ and the physical probe table $\{(F_k,\Lambda_k,\tau(k))\}$, changing the policy parameterization leaves $\Pstar$ invariant.
+\end{proof}
+
+Quantum coherence enters the calibration bound strictly through the probe channel ($F_k\propto k^2$), whereas classical processing of the measurement record is bounded by Bayes risk. Translating the MSE converse into executed-gate entanglement infidelity requires bounding periodic phase-wrapping tails.
+
+\begin{corollary}[Coherent-infidelity floor under a stationary OU prior]\label{cor:infid}
+Under a stationary OU process ($\gamma>0$, $P_0=\sigma_\infty^2$), bounded corrections $|u|\le u_{\max}<\pi$, and the fixed-schedule premises of Theorem~\ref{thm:converse},
+\begin{equation}
+ \frac{1}{T_c}\int_{\CC}\E\!\left[\sin^2\!\left(\frac{e(t)}2\right)\right]\dd t
+ \ge\frac{\Pstar(D,\gamma,R)-\eta_{\rm wrap}}{\pi^2},
+ \label{eq:infid-floor}
+\end{equation}
+where $R=(\JS T_p+P_0^{-1})/T_c$, $Z\sim\mathcal N(0,1)$, and
+\begin{equation}
+ \eta_{\rm wrap}=\E\!\left[(\sigma_\infty|Z|+u_{\max})^2\;
+ \mathbf1\{\sigma_\infty|Z|>\pi-u_{\max}\}\right].
+ \label{eq:wrap-tail}
+\end{equation}
+\end{corollary}
+\begin{proof}
+On $|e|\le\pi$, concavity of $\sin(x)$ on $[0,\pi/2]$ gives $\sin^2(e/2)\ge e^2/\pi^2$. Subtracting the tail $\{|e|>\pi\}$, noting that $|e|>\pi$ with $|u|\le u_{\max}$ implies $|\theta|>\pi-u_{\max}$ and $e^2\le(|\theta|+u_{\max})^2$, and using $\theta(t)\sim\mathcal{N}(0,\sigma_\infty^2)$ yields Equation~\eqref{eq:wrap-tail}. Applying Theorem~\ref{thm:converse} completes the bound.
+\end{proof}
+
+Corollary~\ref{cor:infid} yields a direct necessary condition in Equation~\eqref{eq:infid-floor} for satisfying a mean coherent-infidelity budget $\varepsilon_{\rm avg}$: whenever $\pi^{-2}[\Pstar(D,\gamma,R)-\eta_{\rm wrap}]>\varepsilon_{\rm avg}$, no classical-record policy can meet $\varepsilon_{\rm avg}$, defining the analytic threshold $D_{\rm crit}^{\rm avg}(\varepsilon_{\rm avg})$. A complementary pointwise chance constraint $\Pr[\sin^2(e/2)>\varepsilon]\le\delta$ leads via Cauchy--Schwarz to
+\begin{equation}
+ \Pstar(D,\gamma,R)\le a^2+\sqrt{(\delta+\delta_w)M_4},\qquad
+ \delta_w=2Q\!\left(\frac{2\pi-a-u_{\max}}{\sigma_\infty}\right),
+ \label{eq:chance-necessary}
+\end{equation}
+with $a=2\arcsin\sqrt\varepsilon$ and $M_4=\E[(\sigma_\infty|Z|+u_{\max})^4]$. However, when $u_{\max}=\pi/2$, $\sigma_\infty=0.3$\,rad, and $\delta=0.01$, $\sqrt{\delta M_4}\approx 0.34$\,rad$^2$ exceeds the prior variance $\sigma_\infty^2=0.09$\,rad$^2$, rendering Equation~\eqref{eq:chance-necessary} mathematically valid but empirically uninformative in this parameter range.
+
+Finally, an idealized periodic Gaussian-equivalent channel quantifies the tightness of Theorem~\ref{thm:converse}.
+
+\begin{proposition}[Periodic Gaussian-equivalent tracking]\label{prop:tight}
+Under Wiener drift ($\gamma=0$) and a periodic cycle of duration $\Delta$ whose probe segment $\rho\Delta$ delivers an ideal Gaussian measurement with precision $\rho\JS\Delta$, a certainty-equivalent Kalman filter achieves stationary compute-time MSE
+\begin{equation}
+ \mathcal E_{\CC}^{\rm G}=\sqrt{\frac{D^2\Delta^2}{4}+\frac{D}{\rho\JS}}-\frac{D\rho\Delta}{2},
+ \label{eq:gaussian-tight}
+\end{equation}
+which converges to $\sqrt{D/(\rho\JS)}$ as $\Delta\to 0$.
+\end{proposition}
+\begin{proof}
+Let $a$ denote the steady-state variance immediately following a probe update. One cycle increments the variance to $a+D\Delta$, so the precision balance $a^{-1}=(a+D\Delta)^{-1}+\rho\JS\Delta$ yields $a^2+D\Delta a-D/(\rho\JS)=0$. Taking the positive root and adding the compute-block linear drift average $D(1-\rho)\Delta/2$ gives Equation~\eqref{eq:gaussian-tight}.
+\end{proof}
+
+At $\rho=0.1$, the ratio between Proposition~\ref{prop:tight} and Equation~\eqref{eq:wiener-leak-floor} is $(1-\rho)^{-1/2}\approx 1.054$, establishing near-tightness of the converse under ideal Gaussian observations while leaving binary-probe efficiency to empirical evaluation.
+
+\section{Leakage-Budgeted Depth-Adaptive Calibration}\label{sec:method}
+
+\subsection{Drift-aware depth selection and phase-ambiguity control}
+
+Translating Theorem~\ref{thm:converse} into a practical controller requires handling intra-probe drift and periodic phase aliasing. When diffusion $D$ is appreciable, the phase accumulated over a depth-$k$ shot of duration $T_k=k\tau_g$ reflects the window average $\bar\theta=T_k^{-1}\int_0^{T_k}\theta(t)\,\dd t$ rather than a single endpoint value. For a Brownian state with prior variance $S$, covariance integration yields $\Var(\bar\theta)=S+DT_k/3$, $\Var(\theta(T_k))=S+DT_k$, and $\operatorname{Cov}(\bar\theta,\theta(T_k))=S+DT_k/2$. Conditioning on a Gaussian-equivalent observation $z=\bar\theta+v$ with $\Var(v)=F_k^{-1}$ and letting $S\to\infty$ gives the diffuse-prior endpoint variance $F_k^{-1}+DT_k/3$, motivating the drift-adjusted information score
+\begin{equation}
+ \widetilde F_k=\left(F_k^{-1}+\frac{Dk\tau_g}{3}\right)^{-1},\qquad
+ Q_k=\frac{\widetilde F_k}{k\tau_g+\tau_m}.
+ \label{eq:drift-aware}
+\end{equation}
+Maximizing $Q_k$ in the idealized limit $F_k\simeq k^2$ and $\tau_m\to 0$ recovers the Heisenberg-tracking depth $k_{\rm opt}\simeq(3/(2D\tau_g))^{1/3}$ and $\mathcal{E}\propto(D\tau_g)^{2/3}$ \cite{berry2015}.
+
+At the same time, the sinusoidal single-quadrature likelihood $\Pr(Y=1\mid Y\ne\perp)=[1+V_k\sin(ke)]/2$ obeys both shift aliasing $p(y\mid e,k)=p(y\mid e+2\pi j/k,k)$ ($j\in\mathbb{Z}$) and reflection symmetry $\sin(ke)=\sin(\pi-ke)$. A depth-$k$ probe is therefore monotone around $e=0$ only within $|ke|<\pi/2$. Modeling the pre-shot belief as $\mathcal{N}(m_t,P_t)$ with $\sigma_t=\sqrt{P_t}$ and applying a three-standard-deviation guard restricts amplification to
+\begin{equation}
+ k\sigma_t\le\kappa,\qquad \kappa=\frac{\pi}{6},
+ \label{eq:alias-guard}
+\end{equation}
+bounding the single-shot tail probability outside the monotonic window by $2Q(3)\approx 0.0027$. Combining Equations~\eqref{eq:rate}, \eqref{eq:drift-aware}, and \eqref{eq:alias-guard}, the LB-DAT scheduler selects depth via
+\begin{equation}
+ k_t\in\operatorname*{arg\,max}_{\substack{k\in\KL,\;\tau(k)\le b_t\\k=1\text{ or }k\sqrt{P_t}\le\kappa}}
+ Q_k,
+ \label{eq:decision}
+\end{equation}
+where $b_t$ is the remaining probe-block time in Equation~\eqref{eq:decision}. Every eighth shot is forced to $k=1$ when feasible to provide an alias-free anchor against phase slips.
+
+\subsection{Assumed-density filtering and baseline controllers}
+
+Between shots, the Gaussian assumed-density filter propagates the posterior moments $(m_t,P_t)$ analytically across any elapsed interval $\Delta t$:
+\begin{align}
+ m_{t+\Delta t}^-&=e^{-\gamma\Delta t}m_t^+,\label{eq:adf-pred-m}\\
+ P_{t+\Delta t}^-&=e^{-2\gamma\Delta t}P_t^++\frac{D}{2\gamma}(1-e^{-2\gamma\Delta t}),
+ \label{eq:adf-pred-p}
+\end{align}
+with $P_{t+\Delta t}^-=P_t^++D\Delta t$ at $\gamma=0$. Upon receiving a computational outcome $Y\in\{0,1\}$, exact Bayesian moment matching is evaluated on a symmetric $N_q=257$-point Gauss--Hermite-inspired standardized grid $\{z_j,w_j\}_{j=1}^{N_q}$ spanning $[-8,8]$, setting $\theta_j=m^-+\sqrt{P^-}z_j$:
+\begin{align}
+ \widetilde w_j&=w_j\, p(y\mid\theta_j,u,k),\quad
+ \bar w_j=\frac{\widetilde w_j}{\sum_i\widetilde w_i},\label{eq:adf-weights}\\
+ m^+&=\sum_j\bar w_j\theta_j,\qquad
+ P^+=\sum_j\bar w_j(\theta_j-m^+)^2.
+ \label{eq:adf-moments}
+\end{align}
+A heralded leakage outcome $Y=\perp$ leaves $(m,P)$ unchanged after temporal prediction. If eight consecutive non-leaked outcomes at $k>1$ saturate on one value, the variance is inflated by $(\pi/(2k))^2$ as a numerical safeguard against single-quadrature branch lock. At compute transitions, the applied correction follows the clipped OU-predicted mean $u_t=\operatorname{clip}(m_t,-u_{\max},u_{\max})$. The full procedure is summarized in Algorithm~\ref{alg:lbdat}, incurring $O(N_q+|\KL|)$ classical operations per shot excluding device gate and readout time $\tau(k)$.
+
+\begin{algorithm}[ht!]
+\caption{Leakage-budgeted depth-adaptive tracking (LB-DAT)}\label{alg:lbdat}
+\begin{algorithmic}[1]\footnotesize
+\State Input: probe table $\{k,V_k,\lambda_k,\Lambda_k\}$; parameters $L,D,\gamma,\tau_g,\tau_m,b,\kappa=\pi/6,u_{\max}$.
+\State Precompute admissible depth ladder $\KL\gets\{k:\Lambda_k\le L\}$; set $m\gets0$, $P\gets\sigma_\infty^2$, $u\gets0$.
+\For{each fixed probe/compute cycle}
+ \State $b_t\gets b$
+ \While{some $k\in\KL$ satisfies $\tau(k)\le b_t$}
+  \State Propagate $(m,P)$ over elapsed OU interval via Equations~\eqref{eq:adf-pred-m}--\eqref{eq:adf-pred-p}.
+  \State $\mathcal A\gets\{k\in\KL: \tau(k)\le b_t,\ k=1\text{ or }k\sqrt P\le\kappa\}$; select $k\in\mathcal A$ maximizing $Q_k$ (anchor $k\gets 1$ every 8th shot).
+  \State Apply $u\gets\operatorname{clip}(m,-u_{\max},u_{\max})$; observe $y\in\{0,1,\perp\}$; if $y\ne\perp$, update $(m,P)$ via Equations~\eqref{eq:adf-weights}--\eqref{eq:adf-moments}.
+  \State If eight consecutive saturated outcomes occur at $k>1$, set $P\gets P+(\pi/(2k))^2$; update $b_t\gets b_t-\tau(k)$.
+ \EndWhile
+ \State Propagate $(m,P)$ over residual probe time, update $u$, evaluate $(\theta(t)-u(t))^2$ across $\CC$, and propagate $(m,P)$ across $\CC$.
+\EndFor
+\State Output: compute-time corrections $u(t)$ and admissible probe depths.
+\end{algorithmic}
+\end{algorithm}
+
+To isolate mechanisms under matched tables and budgets, LB-DAT is compared against five rule-based controls. These controls are (1) Bayes-k1 ($k=1$ only), (2) Fixed-kmax (largest admissible depth), and (3) RPE-Kalman (branch-unwrapped ladder estimates with Kalman fusion). The remaining two are (4) RPE-reestimate (memoryless ladder reset) and (5) an unsafe $40$\,ns LB-DAT control violating Equation~\eqref{eq:hard-budget}. Additionally, PPO actors using a standard MLP ($4998$ parameters), compact MLP ($122$ parameters), and simulated $4$-qubit, $2$-layer VQC ($74$ parameters) map classical belief features under $\KL$ to test Corollary~\ref{cor:policy}.
+
+\section{Numerical Protocol, Hardware Validation, and Results}\label{sec:results}
+
+\subsection{Simulation protocol and statistical inference discipline}
+
+Evaluation separates pulse characterization from long-horizon tracking. Three-level DRAG simulations span $\tau_g\in\{6,8,12,24,32,40,48,56,64\}$\,ns to quantify worst-input peak leakage (Equation~\eqref{eq:peak}) and fidelity (Equation~\eqref{eq:fidelity}) at eight midpoint steps/ns. Runs cover moderate ($T_1=60$\,$\mu$s, $T_\phi=80$\,$\mu$s) and stress ($T_1=30$\,$\mu$s, $T_\phi=40$\,$\mu$s) noise, cross-checked at $32$ steps/ns and four oscillator levels. Each duration induces a probe table over $\mathcal{K}_{\rm test}=\{1,5,9,17,33,65,129,257,513\}$ masked by preceding-depth endpoint loss plus single-gate peak leakage. Long-horizon runs simulate $2000$ cycles per $D\in\{10^{-2},10^{-1},1,10,10^2,10^3,10^4\}$\,rad$^2$/s ($\sigma_\infty=0.3$\,rad, $\gamma=D/(2\sigma_\infty^2)$, $u_{\max}=\pi/2$). Each run discards $300$ burn-in cycles and samples eight points per $144$\,$\mu$s compute block ($\tau_m=1$\,$\mu$s, $16$\,$\mu$s probes, $\rho=0.1$). Each held-out trajectory seed serves as the independent unit ($n=5$ test seeds: $211,223,237,253,271$, disjoint from training seeds $101$--$105$). Paired contrasts $d_s=\log\widehat{\mathrm{MSE}}_{A,s}-\log\widehat{\mathrm{MSE}}_{B,s}$ report two-sided $t$ intervals with Holm correction. PPO actors use five independent $60$-episode training runs at $D=1$\,rad$^2$/s under stationary OU and OU plus $200$\,s$^{-1}$, $0.05$\,rad telegraph jumps.
+
+\subsection{Transmon gate admissibility and transient leakage scaling}
+
+Shorter DRAG pulses lower dissipative infidelity while elevating transient $\ket{2}$ excitation (Figure~\ref{fig:physics-duration}). Peak leakage drops monotonically from $5.82\times 10^{-2}$ ($6$\,ns) to $1.4067\times 10^{-3}$ ($40$\,ns) and $9.7725\times 10^{-4}$ ($48$\,ns moderate; $9.7709\times 10^{-4}$ stress). Thus, $48$\,ns is the shortest sampled pulse meeting $\Lambda_1^{\rm peak}\le 10^{-3}$, attaining $F_e=0.999300$ (moderate) and $F_e=0.998600$ (stress). Over $24$--$64$\,ns across both noise regimes, Equation~\eqref{eq:transient} yields $C_{\rm tr}=4.2998$ (relative spread $9.57\times 10^{-4}$), predicting $\tau_{\min}(10^{-3})=47.44$\,ns. Refining to $32$ steps/ns shifts fidelity by $\le 1.35\times 10^{-11}$ and peak leakage by $1.09\times 10^{-4}$ relative; four-level expansion shifts $24$\,ns leakage from $0.0038993$ to $0.0039182$ and $64$\,ns leakage from $0.00054986$ to $0.00055022$.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig2.pdf}
+\caption{Three-level DRAG pulse duration sweep across $\tau_g\in\{6,8,12,24,32,40,48,56,64\}$\,ns under moderate ($T_1=60$\,$\mu$s, $T_\phi=80$\,$\mu$s) and stress ($T_1=30$\,$\mu$s, $T_\phi=40$\,$\mu$s) decoherence. Panel (a) plots worst-input peak leakage $\Lambda_1^{\rm peak}$ relative to $L=10^{-3}$, selecting $48$\,ns ($9.77\times 10^{-4}$) over inadmissible $40$\,ns ($1.41\times 10^{-3}$). Panel (b) reports entanglement fidelity $F_e > 0.99$.}\label{fig:physics-duration}
+\end{figure}
+
+\subsection{Drift regimes, converse efficiency, and paired inference}
+
+Using the calibrated $48$\,ns table at $\rho=0.1$, Definition~\ref{def:rate} gives $\JS\approx 1.8315\times 10^9$\,rad$^{-2}$s$^{-1}$ at $k^*=129$. Across all seven drift intensities, Figure~\ref{fig:regimes} and Table~\ref{tab:main-regimes} verify Theorem~\ref{thm:converse}: no admissible controller breaks below $\Pstar$ on any of the $35$ seed trajectories. LB-DAT reaches peak efficiency $\eta=0.436$ at $D=0.1$\,rad$^2$/s ($5.08\times 10^{-5}$ vs.\ $1.11\times 10^{-3}$ for Bayes-k1 and $1.37\times 10^{-3}$ for RPE-Kalman). Paired contrasts in Table~\ref{tab:paired} confirm statistically supported log-MSE reductions over Bayes-k1 and RPE-Kalman at $D\in\{0.1,1,10\}$\,rad$^2$/s ($p_{\rm Holm}\le 2.96\times 10^{-3}$; exact Wilcoxon $p=0.0625$ at $n=5$). At $D=0.01$\,rad$^2$/s, rare $k=129$ slips leave $p_{\rm Holm}=0.503$. At $D\ge 100$\,rad$^2$/s, inter-probe variance closes Equation~\eqref{eq:alias-guard} for $k\ge 5$, collapsing LB-DAT onto Bayes-k1. Meanwhile, Fixed-kmax fails at $0.057$--$0.069$\,rad$^2$ for $D\le 10$ and $0.082$--$0.090$\,rad$^2$ for $D\ge 10^2$.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig3.pdf}
+\caption{Compute-time MSE and converse efficiency across seven OU drift intensities ($\rho=0.1$, $n=5$ test seeds). Panel (a) compares mean MSE against converse floor $\Pstar$, illustrating intermediate-drift gains ($D\in[0.1,10]$) and collapse to $k_t\to 1$ at $D\ge 100$. Panel (b) plots efficiency $\eta=\Pstar/\mathrm{MSE}$ (peak $0.436$ at $D=0.1$).}\label{fig:regimes}
+\end{figure}
+
+\begin{table}[ht!]
+\caption{Mean compute-time MSE ($\text{rad}^2$), five-seed symmetric $t$-based $95\%$ CIs for LB-DAT, and converse efficiency $\eta=\Pstar/\mathrm{MSE}$ over five held-out seeds ($211,223,237,253,271$). Identical LB-DAT and Bayes-k1 values at $D\ge 100$\,rad$^2$/s reflect collapse to $k=1$.}\label{tab:main-regimes}
+\centering\scriptsize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+$D$ & LB-DAT & 95\% CI & Bayes-k1 & RPE-Kalman & $\Pstar$ & $\eta$ \\
+\midrule
+$10^{-2}$ & $1.13\times 10^{-4}$ & $[-0.01,2.27]\times 10^{-4}$ & $3.96\times 10^{-4}$ & $4.70\times 10^{-4}$ & $7.01\times 10^{-6}$ & $0.0623$ \\
+$10^{-1}$ & $5.08\times 10^{-5}$ & $[4.1,6.1]\times 10^{-5}$ & $1.11\times 10^{-3}$ & $1.37\times 10^{-3}$ & $2.22\times 10^{-5}$ & $0.436$ \\
+$1$ & $4.17\times 10^{-4}$ & $[2.42,5.92]\times 10^{-4}$ & $3.27\times 10^{-3}$ & $4.39\times 10^{-3}$ & $7.01\times 10^{-5}$ & $0.168$ \\
+$10$ & $3.33\times 10^{-3}$ & $[3.19,3.47]\times 10^{-3}$ & $9.56\times 10^{-3}$ & $1.39\times 10^{-2}$ & $2.21\times 10^{-4}$ & $0.0665$ \\
+$10^2$ & $2.81\times 10^{-2}$ & $[2.71,2.91]\times 10^{-2}$ & $2.81\times 10^{-2}$ & $3.75\times 10^{-2}$ & $6.98\times 10^{-4}$ & $0.0249$ \\
+$10^3$ & $6.75\times 10^{-2}$ & $[6.56,6.93]\times 10^{-2}$ & $6.75\times 10^{-2}$ & $7.57\times 10^{-2}$ & $2.19\times 10^{-3}$ & $0.0325$ \\
+$10^4$ & $8.95\times 10^{-2}$ & $[8.84,9.06]\times 10^{-2}$ & $8.95\times 10^{-2}$ & $9.05\times 10^{-2}$ & $6.74\times 10^{-3}$ & $0.0754$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht!]
+\caption{Seed-indexed paired log-MSE contrasts ($\log\mathrm{MSE}_{\mathrm{LB}}-\log\mathrm{MSE}_{\mathrm{comp}}$, $n=5$ seeds, parametric paired-$t$ CIs and Holm $p$-values).}\label{tab:paired}
+\centering\scriptsize\setlength{\tabcolsep}{3.0pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$D$ (rad$^2$/s) & Comparator & Mean log diff & 95\% CI (log) & Geometric ratio & $p_{\rm Holm}$ \\
+\midrule
+$0.01$ & Bayes-k1 & $-1.41$ & $[-3.01,\,0.199]$ & $0.245$ & $0.503$ \\
+$0.01$ & RPE-Kalman & $-1.50$ & $[-3.13,\,0.120]$ & $0.222$ & $0.495$ \\
+$0.1$ & Bayes-k1 & $-3.07$ & $[-3.45,\,-2.68]$ & $0.0466$ & $6.38\times 10^{-4}$ \\
+$0.1$ & RPE-Kalman & $-3.28$ & $[-3.74,\,-2.81]$ & $0.0378$ & $9.81\times 10^{-4}$ \\
+$1$ & Bayes-k1 & $-2.09$ & $[-2.41,\,-1.78]$ & $0.123$ & $1.13\times 10^{-3}$ \\
+$1$ & RPE-Kalman & $-2.38$ & $[-2.85,\,-1.91]$ & $0.0924$ & $2.96\times 10^{-3}$ \\
+$10$ & Bayes-k1 & $-1.05$ & $[-1.15,\,-0.954]$ & $0.349$ & $2.01\times 10^{-4}$ \\
+$10$ & RPE-Kalman & $-1.42$ & $[-1.57,\,-1.27]$ & $0.241$ & $3.06\times 10^{-4}$ \\
+$\ge 100$ & Bayes-k1 & $0$ & Exact tie & $1$ & Not defined \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Accumulated and transient leakage laws and infidelity thresholds}
+
+Sweeps at $D=1$\,rad$^2$/s verify both leakage channels. Under accumulated loss $\ell$ (Figure~\ref{fig:leakage}a), LB-DAT holds near $4.17\times 10^{-4}$\,rad$^2$ for $\ell\le 3.16\times 10^{-5}$ and rises to $1.60\times 10^{-3}$ at $\ell=10^{-4}$. LB-DAT then merges with Bayes-k1 at $\ell=3.162\times 10^{-4}$ ($3.47\times 10^{-3}$\,rad$^2$), immediately above Corollary~\ref{cor:amplification}'s cutoff $2.00\times 10^{-4}$, and degrades with Bayes-k1 to $7.74\times 10^{-2}$ at $\ell=10^{-3}$. Relaxing peak budget $L\in\{10^{-3},3\times 10^{-3},10^{-2}\}$ (Figure~\ref{fig:leakage}b) unlocks $\{48,32,24\}$\,ns gates, reducing LB-DAT MSE ($4.17\to 2.41\to 1.97\times 10^{-4}$) alongside $\Pstar$ ($7.01\to 4.14\to 2.70\times 10^{-5}$). For executed infidelity (Figure~\ref{fig:infidelity}), Corollary~\ref{cor:infid} yields necessary thresholds $D_{\rm crit}^{\rm avg}=2.052$, $201.1$, and $2.227\times 10^4$\,rad$^2$/s at $\varepsilon_{\rm avg}\in\{10^{-5},10^{-4},10^{-3}\}$. The unsafe $40$\,ns control attains lower infidelity only by incurring $32{,}828$ ($D=0.01$), $75{,}123$ ($D=1$), and $150{,}000$ ($D\ge 100$) masked violations versus zero for safe LB-DAT.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig4.pdf}
+\caption{Accumulated and transient leakage channels at $D=1$\,rad$^2$/s ($n=5$ test seeds). Panel (a) confirms exact LB-DAT collapse onto Bayes-k1 above the Corollary~\ref{cor:amplification} cutoff $\ell=2.00\times 10^{-4}$. Panel (b) shows higher peak allowance $L\in\{10^{-3},3\times 10^{-3},10^{-2}\}$ unlocking shorter DRAG pulses ($48,32,24$\,ns) and lowering both $\Pstar$ and MSE.}\label{fig:leakage}
+\end{figure}
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig5.pdf}
+\caption{Mean coherent over-rotation infidelity across seven OU drift intensities ($n=5$ test seeds) against budgets $\varepsilon_{\rm avg}\in\{10^{-5},10^{-4},10^{-3}\}$. Stars mark Corollary~\ref{cor:infid} thresholds $D_{\rm crit}^{\rm avg}=2.05$, $201$, and $2.23\times 10^4$\,rad$^2$/s; the unsafe $40$\,ns control incurs $32{,}828$--$150{,}000$ masked leakage violations.}\label{fig:infidelity}
+\end{figure}
+
+\subsection{Learned schedulers under OU and telegraph perturbations}
+
+Constrained PPO actors at $D=1$\,rad$^2$/s are evaluated in Figure~\ref{fig:rl} and Table~\ref{tab:rl_telegraph}. LB-DAT reaches mean log-MSE $-7.82$ ($[-8.22,-7.43]$) under OU drift and $-7.52$ ($[-7.88,-7.16]$) under telegraph jumps ($200$\,s$^{-1}$, $0.05$\,rad). That tracker beats Bayes-k1, RPE-Kalman, PPO-MLP, PPO-Small, and $4$-qubit PPO-VQC (whose intervals widen under telegraph mismatch), confirming Corollary~\ref{cor:policy}.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig6.pdf}
+\caption{Mean log-MSE with $95\%$ Student-$t$ intervals at $D=1$\,rad$^2$/s under (a) stationary OU drift and (b) OU plus telegraph jumps ($200$\,s$^{-1}$, $0.05$\,rad), separating $n=5$ test seeds (circles) from $n=5$ $60$-episode PPO training runs (diamonds).}\label{fig:rl}
+\end{figure}
+
+\begin{table}[ht!]
+\caption{Mean log-MSE and $95\%$ Student-$t$ CIs at $D=1$\,rad$^2$/s under OU and telegraph drift across distinct statistical units ($n=5$ each).}\label{tab:rl_telegraph}
+\centering\scriptsize\setlength{\tabcolsep}{2.4pt}
+\begin{tabular}{lcccc}
+\toprule
+Policy & Unit ($n=5$) & Params & OU log-MSE (95\% CI) & Telegraph log-MSE (95\% CI) \\
+\midrule
+LB-DAT & Test seed & Rule & $-7.82$ $[-8.22,-7.43]$ & $-7.52$ $[-7.88,-7.16]$ \\
+Bayes-k1 & Test seed & Rule & $-5.73$ $[-5.91,-5.55]$ & $-5.50$ $[-5.73,-5.27]$ \\
+RPE-Kalman & Test seed & Rule & $-5.44$ $[-5.68,-5.21]$ & $-5.24$ $[-5.51,-4.97]$ \\
+PPO-MLP & Train run & $4998$ & $-5.91$ $[-8.47,-3.35]$ & $-3.27$ $[-6.99,0.455]$ \\
+PPO-Small & Train run & $122$ & $-3.91$ $[-5.29,-2.54]$ & $-2.86$ $[-4.74,-0.966]$ \\
+PPO-VQC & Train run & $74$ & $-5.55$ $[-9.13,-1.96]$ & $-3.46$ $[-6.80,-0.116]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Physical optical hardware validation and OpenQASM 3.0 superconducting benchmark}\label{sec:hardware}
+
+To test finite-shot calibration sensitivity and closed-loop Bayesian tracking on live physical hardware while maintaining an exact physical boundary with three-level superconducting transmons, two complementary validation experiments were executed. First, a live $14$-job, $1{,}400$-shot campaign ran $100$ shots per job over a $35$\,s wall-clock span (mean execution latency $1.281$\,s per job). All runs executed on the room-temperature optical quantum-classical hybrid processor Ojanvu Planck 2 (device identifier \texttt{qpu\_254f9eac3455}, target unit \texttt{alpha}). Ojanvu Planck 2 operates in a classical-optical hybrid regime ($99.98\%$ single-qubit gate-set tomography CPTP fidelity; $|S|\le 2.0$) and does not contain a weakly anharmonic $\ket{2}$ transmon leakage level. Consequently, these hardware counts directly test the single-qubit binary likelihood of Equation~\eqref{eq:obs-binary} at $k=1$, finite-shot Fisher precision (Equation~\eqref{eq:shot-information}), echo stability, and live Bayesian filtering (Equations~\eqref{eq:adf-pred-m}--\eqref{eq:adf-moments}). They do not substitute for superconducting $\ket{2}$ leakage physics.
+
+\begin{figure}[ht!]
+\centering
+\includegraphics[width=\linewidth]{fig7.pdf}
+\caption{Dual experimental validation separating live physical optical hardware from simulated superconducting circuit benchmarks. Panels (a) and (b) report live Ojanvu Planck 2 measurements ($14$ jobs, $1{,}400$ shots): (a) Series A single-qubit $R_y(\theta)$ calibration curve with $95\%$ Wilson intervals against ideal $\sin^2(\theta/2)$ and binomial MLE fit ($V_{\rm hw}=1.000$, five-point RMSE $0.111$\,rad vs.\ $0.100$\,rad Cram\'er--Rao standard error); (b) Series B longitudinal $257$-node Bayesian assumed-density tracker fed directly by sequential hardware $R_y(\pi/2)$ counts across $27$\,s ($400/400$ $X;X$ echo survival, dispersion $p=0.561$). Panels (c) and (d) report simulated OpenQASM 3.0 Qiskit Aer superconducting benchmarks: (c) barrier-protected ladder contrast $V_k^{\rm Aer}$ and Fisher information rate for Garnet-class and Cepheus-class noise; (d) compute-time MSE and hard leakage violations for masked LB-DAT-Aer, Bayes-k1-Aer, and an unmasked estimator biased by dispersive $\ket{2}\to\ket{1}$ misclassification.}\label{fig:hardware}
+\end{figure}
+
+In Series A (jobs A1--A6, $600$ shots; Figure~\ref{fig:hardware}a and Table~\ref{tab:hardware_receipts}), single-qubit rotations $R_y(\theta)$ span five quadrature-sensitive offsets $\theta\in\{\pi/2-0.15,\pi/2-0.05,\pi/2,\pi/2+0.05,\pi/2+0.15\}$ plus the full inversion $R_y(\pi)$. Because $P(1\mid \pi/2+e)=[1+\sin(e)]/2$ matches Equation~\eqref{eq:obs-binary} at $k=1,\phi=-\pi/2$, exact binomial maximum likelihood yields visibility $V_{\rm hw}=1.0000$ and static angle offset $\hat\delta_{\rm hw}=-0.0730$\,rad, with $R_y(\pi)$ returning $100/100$ excited counts (Wilson $95\%$ CI $[0.9630,1.0000]$). Across the five interior calibration points, observed counts agree with ideal $\sin^2(\theta/2)$ ($\chi^2=6.063$, $p=0.300$). The empirical angle estimation RMSE is $0.1111$\,rad versus the $N=100$ Cram\'er--Rao standard error $0.1000$\,rad (ratio $1.111$), verifying finite-shot Fisher scaling directly on live device outcomes.
+
+In Series B (jobs B1--B8, $800$ shots; Figure~\ref{fig:hardware}b and Table~\ref{tab:hardware_receipts}), four quadrature $R_y(\pi/2)$ probes alternate with four identity-echo $X;X$ stability checks across sequential wall-clock timestamps. Every echo check returns $100/100$ ground-state survival ($400/400=1.0000$, Wilson $95\%$ CI $[0.9905,1.0000]$), yielding zero observed state-preparation-and-measurement errors across $500$ combined $X;X$ and $R_y(\pi)$ shots and zero measurable readout asymmetry. Across all five sequential nominal $R_y(\pi/2)$ probes (A3, B1, B3, B5, B7; $500$ shots spanning $27$\,s), empirical excitation frequencies are $\{0.50,0.45,0.44,0.56,0.49\}$ with sample variance $0.00227$. That spread sits slightly below the $N=100$ binomial shot-noise variance $0.25/100=0.00250$ (dispersion $\chi^2=3.92$, $p=0.561$; method-of-moments excess drift variance $0.0$\,rad$^2$). These five hardware batches feed directly into the $257$-node Bayesian assumed-density filter (Equations~\eqref{eq:adf-pred-m}--\eqref{eq:adf-moments}) under a low-drift optical model ($D=10^{-4}$\,rad$^2$/s). Posterior uncertainty drops monotonically from $\sigma_0=0.300$\,rad to $\sigma_5=0.0506$\,rad, while the mean reaches $m_5=-0.0188$\,rad, closely tracking the $500$-shot Cram\'er--Rao floor $0.0447$\,rad. Applying a larger superconducting drift prior ($D=10^{-2}$\,rad$^2$/s) to the identical live counts holds posterior uncertainty near $\sigma_5=0.0907$\,rad ($m_5=-0.0065$\,rad). That wider band arises because $5$--$10$\,s inter-job cloud latency injects substantial predicted OU variance between batches.
+
+\begin{table}[ht!]
+\caption{Live physical single-qubit calibration and longitudinal stability receipts from Ojanvu Planck 2 (\texttt{qpu\_254f9eac3455}, \texttt{alpha}; $14$ jobs $\times 100$ shots $= 1{,}400$ shots exact; hardware execution on an optical hybrid processor without transmon $\ket{2}$ leakage).}\label{tab:hardware_receipts}
+\centering\scriptsize\setlength{\tabcolsep}{1.6pt}
+\begin{tabular}{@{}ccccccc@{}}
+\toprule
+Tag & Hardware Job ID & Probe & $(n_0,n_1)$ & Emp. $p_1$ & Ideal $p_1$ & $t$ (s) \\
+\midrule
+A1 & \texttt{oj\_job\_c405d8b7fe1f4b6b} & $R_y(\pi/2-0.15)$ & $(58,42)$ & $0.42$ & $0.425$ & $1.327$ \\
+A2 & \texttt{oj\_job\_885f0986a9c04291} & $R_y(\pi/2-0.05)$ & $(63,37)$ & $0.37$ & $0.475$ & $1.327$ \\
+A3 & \texttt{oj\_job\_1e3039503e2a4576} & $R_y(\pi/2)$ & $(50,50)$ & $0.50$ & $0.500$ & $1.307$ \\
+A4 & \texttt{oj\_job\_cbbaf9d8b6f442d3} & $R_y(\pi/2+0.05)$ & $(52,48)$ & $0.48$ & $0.525$ & $1.308$ \\
+A5 & \texttt{oj\_job\_5ee2b53cbccc4c21} & $R_y(\pi/2+0.15)$ & $(47,53)$ & $0.53$ & $0.575$ & $1.307$ \\
+A6 & \texttt{oj\_job\_9729f51dd24648af} & $R_y(\pi)$ & $(0,100)$ & $1.00$ & $1.000$ & $1.226$ \\
+B1 & \texttt{oj\_job\_96775742a5f444c2} & $R_y(\pi/2)$ & $(55,45)$ & $0.45$ & $0.500$ & $1.308$ \\
+B2 & \texttt{oj\_job\_6fd58ca9e4eb45c2} & $X;X$ echo & $(100,0)$ & $0.00$ & $0.000$ & $1.227$ \\
+B3 & \texttt{oj\_job\_a71c6b8cc5884434} & $R_y(\pi/2)$ & $(56,44)$ & $0.44$ & $0.500$ & $1.307$ \\
+B4 & \texttt{oj\_job\_0a3324126b1c442f} & $X;X$ echo & $(100,0)$ & $0.00$ & $0.000$ & $1.226$ \\
+B5 & \texttt{oj\_job\_19c12fd4e25547c5} & $R_y(\pi/2)$ & $(44,56)$ & $0.56$ & $0.500$ & $1.307$ \\
+B6 & \texttt{oj\_job\_40c38c301728495e} & $X;X$ echo & $(100,0)$ & $0.00$ & $0.000$ & $1.226$ \\
+B7 & \texttt{oj\_job\_06f1e78e15774543} & $R_y(\pi/2)$ & $(51,49)$ & $0.49$ & $0.500$ & $1.308$ \\
+B8 & \texttt{oj\_job\_c46d83175db54c87} & $X;X$ echo & $(100,0)$ & $0.00$ & $0.000$ & $1.227$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To complement the optical hardware data with portable superconducting circuit checks, thirteen barrier-protected OpenQASM 3.0 \cite{cross2022} probes span $k\in\{1,5,9,17,33,65,129\}$. Native-gate templates also target IQM Garnet (\texttt{iqm:garnet}) and Rigetti Cepheus (\texttt{rigetti:cepheus-1-108q}). All circuits were parsed and simulated in Qiskit Aer under published superconducting noise profiles (explicitly non-hardware simulation). Garnet-class noise sets $T_1=42$\,$\mu$s, $T_2=24$\,$\mu$s, $\tau_g=48$\,ns, $\tau_m=1$\,$\mu$s, and readout errors $p(1\mid 0)=0.015$ and $p(0\mid 1)=0.025$ with $8{,}000$ shots per quadrature extremum. Under that profile, Figure~\ref{fig:hardware}c shows empirical contrast decaying from $V_1^{\rm Aer}=0.9380$ to $V_{129}^{\rm Aer}=0.7624$, giving a peak Fisher rate of $1.343\times 10^9$\,rad$^{-2}$s$^{-1}$ at $k=129$. Cepheus-class parameters ($T_1=35$\,$\mu$s, $T_2=28$\,$\mu$s, $p(1\mid 0)=0.012$, $p(0\mid 1)=0.020$) behave nearly identically ($V_1^{\rm Aer}=0.9411\to V_{129}^{\rm Aer}=0.7684$; peak rate $1.364\times 10^9$\,rad$^{-2}$s$^{-1}$).
+
+\begin{table}[ht!]
+\caption{Simulated OpenQASM 3.0 Qiskit Aer superconducting estimator comparison under Garnet-class thermal and asymmetric readout noise ($D=1$\,rad$^2$/s, $n=5$ held-out seeds, dispersive $\ket{2}\to\ket{1}$ misclassification probability $0.85$; non-hardware simulation).}\label{tab:aer_validation}
+\centering\scriptsize\setlength{\tabcolsep}{1.8pt}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+$\ell$ (per gate) & $k_{\max}\in\KL$ & Policy & Mean MSE (rad$^2$) & Std (rad$^2$) & Violations \\
+\midrule
+$1.00\times 10^{-5}$ & $65$ & LB-DAT-Aer & $2.83\times 10^{-4}$ & $1.18\times 10^{-5}$ & $0$ \\
+$1.00\times 10^{-5}$ & $65$ & Bayes-k1-Aer & $3.66\times 10^{-3}$ & $1.17\times 10^{-3}$ & $0$ \\
+$1.00\times 10^{-5}$ & $65$ & Unmasked-Biased & $3.09\times 10^{-4}$ & $2.56\times 10^{-5}$ & $0$ \\
+$1.00\times 10^{-4}$ & $9$ & LB-DAT-Aer & $5.13\times 10^{-4}$ & $2.74\times 10^{-5}$ & $0$ \\
+$1.00\times 10^{-4}$ & $9$ & Bayes-k1-Aer & $3.62\times 10^{-3}$ & $3.76\times 10^{-4}$ & $0$ \\
+$1.00\times 10^{-4}$ & $9$ & Unmasked-Biased & $2.92\times 10^{-4}$ & $1.37\times 10^{-5}$ & $20{,}725$ \\
+$3.16\times 10^{-4}$ & $1$ & LB-DAT-Aer & $3.37\times 10^{-3}$ & $4.66\times 10^{-4}$ & $0$ \\
+$3.16\times 10^{-4}$ & $1$ & Bayes-k1-Aer & $3.37\times 10^{-3}$ & $4.66\times 10^{-4}$ & $0$ \\
+$3.16\times 10^{-4}$ & $1$ & Unmasked-Biased & $2.97\times 10^{-4}$ & $1.55\times 10^{-5}$ & $23{,}405$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Estimator robustness on the Garnet-class Aer table is tested in Table~\ref{tab:aer_validation} and Figure~\ref{fig:hardware}d at $D=1$\,rad$^2$/s ($n=5$ held-out seeds). Unheralded $\ket{2}$ outcomes are misclassified as $\ket{1}$ with probability $0.85$ in dispersive readout. At $\ell=10^{-5}$ ($k_{\max}=65$), readout-calibrated LB-DAT-Aer reaches $2.83\times 10^{-4}$\,rad$^2$ with zero violations. That error represents a $13.0\times$ MSE reduction over Bayes-k1-Aer ($3.66\times 10^{-3}$\,rad$^2$) and sits below the readout-uncalibrated unmasked baseline ($3.09\times 10^{-4}$\,rad$^2$). At $\ell=10^{-4}$ ($k_{\max}=9$), LB-DAT-Aer keeps a $7.0\times$ advantage over Bayes-k1-Aer ($5.13\times 10^{-4}$ vs.\ $3.62\times 10^{-3}$\,rad$^2$) with zero peak-leakage violations. By contrast, the unmasked estimator lowers MSE to $2.92\times 10^{-4}$\,rad$^2$ solely by incurring $20{,}725$ hard budget violations. Above Corollary~\ref{cor:amplification}'s cutoff at $\ell=3.16\times 10^{-4}$, LB-DAT-Aer collapses exactly onto Bayes-k1-Aer ($3.37\times 10^{-3}$\,rad$^2$, zero violations), while the unmasked policy commits $23{,}405$ violations.
+
+\section{Scope, Assumptions, and Validity Boundaries}\label{sec:scope}
+
+Interpretation of the analytical converse, numerical simulations, and hardware measurements is bounded by five modeling and physical distinctions. First, Theorem~\ref{thm:converse} assumes known OU parameters $(\gamma,D)$, $0<P_0\le D/(2\gamma)$, state-independent heralded leakage, and fixed compute blocks $\CC$ (adaptive compute placement requires an all-time average converse). Likewise, Proposition~\ref{prop:tight} establishes $(1-\rho)^{-1/2}$ tightness strictly for Gaussian-equivalent observations rather than discrete binary shots ($\eta\le 0.436$). Second, long-horizon tracking samples the calibrated binary likelihood in Equations~\eqref{eq:obs-leak}--\eqref{eq:obs-binary} and masks depth via endpoint loss plus single-gate peak leakage rather than full three-level multi-gate density propagation. Zero masked violations therefore certify surrogate consistency rather than hardware safety on a superconducting chip. Third, duration selection ($48$\,ns) and $C_{\rm tr}=4.2998$ pertain to the simulated single-qubit Gaussian DRAG family ($\alpha/(2\pi)=-0.22$\,GHz); alternative pulse shaping \cite{gao2026} or leakage reduction units \cite{chen2026,xin2026} shift the resulting thresholds. Fourth, the live Ojanvu Planck 2 hardware campaign validates single-qubit finite-shot Fisher sensitivity, echo stability, and real-time Bayesian posterior tracking on a room-temperature optical quantum-classical hybrid device without $\ket{2}$ transmon leakage. By contrast, the OpenQASM 3.0 Garnet-class and Cepheus-class benchmarks are Qiskit Aer simulations. Direct physical execution on multi-level superconducting processors with crosstalk, entangling gates, state-dependent leakage, and sub-microsecond FPGA feedback remains future experimental work. Fifth, paired $t$ tests cover $n=5$ held-out trajectories per regime without common random noise across policies (exact Wilcoxon $p=0.0625$ at $D\in\{0.1,1,10\}$). The PPO comparison reflects a fixed $60$-episode budget under classical belief inputs rather than an impossibility bound on non-classical access. Parallel boundary studies on smoothing-aware slot-cache admission \cite{tuan2026slot}, support-adaptive summary communication under model heterogeneity \cite{tuan2026fedpuc}, and structural prior failure regimes \cite{tuan2026retarded} similarly highlight the separation between controller admissibility and heuristic priors. Those distributed and operator-learning domains lie outside closed-loop transmon phase calibration.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Drifting quantum gate calibration is jointly constrained by stochastic phase diffusion and the leakage cost of error-amplifying probes. Defining the leakage-budgeted calibration information rate $\JS$ yields a policy-independent compute-time error converse $\Pstar$, establishes invariance across classical-record controllers including VQCs, and isolates dual accumulated-depth and transient pulse-speed ceilings. On a calibrated three-level DRAG transmon under a $10^{-3}$ peak cap, a $48$\,ns pulse is the shortest admissible design. With that pulse, LB-DAT beats single-depth and RPE-Kalman baselines across intermediate drift ($D=0.1$--$10$\,rad$^2$/s) and collapses cleanly to single-depth tracking at $D\ge 100$\,rad$^2$/s. LB-DAT also beats thirty constrained PPO runs across OU and telegraph perturbations. Live $1{,}400$-shot physical single-qubit runs on Ojanvu Planck 2 verify finite-shot Fisher accuracy ($0.111$\,rad RMSE vs.\ $0.100$\,rad Cram\'er--Rao standard error). Those runs also confirm $400/400$ echo survival and sequential Bayesian tracker convergence on real hardware counts. Portable OpenQASM 3.0 Qiskit Aer benchmarks confirm leakage-masked calibration stability under Garnet-class and Cepheus-class superconducting noise. Together, these analytical, numerical, and physical findings define where coherent probe amplification improves adaptive calibration under hard leakage budgets.
+
+\backmatter
+
+\bmhead{Declarations}
+
+\bmhead{Authors' contributions}
+Nguyen Minh Tuan and Bui Phi Hung contributed to conceptualization, methodology, software implementation, hardware and simulation execution, data curation, formal analysis, visualization, and original draft preparation. Dang Huynh Tan Hien and Nguyen Hong Son contributed to supervision, validation, formal review, and manuscript editing.
+
+\bmhead{Availability of data and materials}
+Supporting simulation scripts, OpenQASM 3.0 circuits, live Ojanvu Planck 2 job receipts, figure generation code, and numerical outputs for this study are publicly available at \url{https://github.com/Thien-y1502/leakage-budgeted-qcalib-artifact}.
+
+\bmhead{Competing interests}
+The authors confirm no competing interests.
+
+\bmhead{Funding}
+Not applicable.
+
+\bmhead{Ethics approval and consent to participate}
+Not applicable.
+
+\bmhead{Consent for publication}
+Not applicable.
+
+\bmhead{Acknowledgments}
+The authors thank the anonymous reviewers for constructive comments and suggestions.
+
+\begin{thebibliography}{99}
+
+\bibitem{proctor2020} Proctor, T., Revelle, M., Nielsen, E., Rudinger, K., Lobser, D., Maunz, P., Blume-Kohout, R., \& Young, K. (2020). Detecting and tracking drift in quantum information processors. Nature Communications, 11(1), 5396. https://doi.org/10.1038/s41467-020-19074-4
+
+\bibitem{berritta2025} Berritta, F., Benestad, J., Pahl, L., Mathews, M., Krzywda, J. A., Assouly, R., Sung, Y., Kim, D. K., Niedzielski, B. M., Serniak, K., Schwartz, M. E., Yoder, J. L., Chatterjee, A., Grover, J. A., Danon, J., Oliver, W. D., \& Kuemmeth, F. (2025). Efficient qubit calibration by binary-search Hamiltonian tracking. PRX Quantum, 6(3), 030335. https://doi.org/10.1103/77qg-p68k
+
+\bibitem{berritta2026} Berritta, F., Benestad, J., Krzywda, J. A., Krause, O., Marciniak, M. A., Kr{\o}jer, S., Warren, C. W., Hogedal, E., Nylander, A., Ahmad, I., Osman, A., Bizn\'arov\'a, J., Rommel, M., Roudsari, A. F., Bylander, J., Tancredi, G., Danon, J., Hastrup, J., Kuemmeth, F., \& Kjaergaard, M. (2026). Real-time adaptive tracking of fluctuating relaxation rates in superconducting qubits. Physical Review X, 16(1), 011025. https://doi.org/10.1103/gk1b-stl3
+
+\bibitem{koch2007} Koch, J., Yu, T. M., Gambetta, J., Houck, A. A., Schuster, D. I., Majer, J., Blais, A., Devoret, M. H., Girvin, S. M., \& Schoelkopf, R. J. (2007). Charge-insensitive qubit design derived from the Cooper pair box. Physical Review A, 76(4), 042319. https://doi.org/10.1103/physreva.76.042319
+
+\bibitem{haupt2023} Haupt, C. J., \& Egger, D. J. (2023). Leakage in restless quantum gate calibration. Physical Review A, 108(2), 022614. https://doi.org/10.1103/physreva.108.022614
+
+\bibitem{chen2026} Chen, L., Fors, S. P., Yan, Z., Ali, A., Abad, T., Huang, T., Osman, A., Moschandreou, E., Lienhard, B., Kosen, S., Li, H., Shiri, D., Liu, T., Hill, S., Amin, A., Rehammar, R., Dahiya, M., Nylander, A., Rommel, M., \dots{} Tancredi, G. (2026). Fast, unconditional reset and leakage reduction in fixed-frequency transmon qubits. npj Quantum Information, 12(1). https://doi.org/10.1038/s41534-026-01356-2
+
+\bibitem{xin2026} Xin, Y., Van Der Meer, S. L. M., Serra-Peralta, M., Vroomans, T. H. F., Finkel, M., Veen, H. M., Beekman, M. W., \& DiCarlo, L. (2026). Improved error correction with leakage reduction units built into qubit measurement in a superconducting quantum processor. PRX Quantum, 7(3). https://doi.org/10.1103/y66v-988s
+
+\bibitem{motzoi2009} Motzoi, F., Gambetta, J. M., Rebentrost, P., \& Wilhelm, F. K. (2009). Simple pulses for elimination of leakage in weakly nonlinear qubits. Physical Review Letters, 103(11), 110501. https://doi.org/10.1103/physrevlett.103.110501
+
+\bibitem{gambetta2011} Gambetta, J. M., Motzoi, F., Merkel, S. T., \& Wilhelm, F. K. (2011). Analytic control methods for high-fidelity unitary operations in a weakly nonlinear oscillator. Physical Review A, 83(1), 012308. https://doi.org/10.1103/physreva.83.012308
+
+\bibitem{gao2026} Gao, Y., Galicia, A., Da Costa Jesus, J. D., Liu, Y., Haddad, Y., Volkov, D. A., Guimar\~aes, J. R., Bhardwaj, H., Jerger, M., Neis, M., Li, B., C\'ardenas-L\'opez, F. A., Motzoi, F., Bushev, P. A., \& Barends, R. (2026). Ultrafast single-qubit gates through multi-photon transition removal. Nature Communications, 17(1). https://doi.org/10.1038/s41467-026-78373-4
+
+\bibitem{kimmel2015} Kimmel, S., Low, G. H., \& Yoder, T. J. (2015). Robust calibration of a universal single-qubit gate set via robust phase estimation. Physical Review A, 92(6), 062315. https://doi.org/10.1103/physreva.92.062315
+
+\bibitem{wiebe2016} Wiebe, N., \& Granade, C. (2016). Efficient Bayesian phase estimation. Physical Review Letters, 117(1), 010503. https://doi.org/10.1103/physrevlett.117.010503
+
+\bibitem{magann2026} Magann, A. B., Miller, N. E., Blume-Kohout, R., Maunz, P., \& Young, K. C. (2026). Fast-feedback protocols for calibration and drift control in quantum computers. Physical Review Applied, 26(5), 054053. https://doi.org/10.1103/7jn4-syv4
+
+\bibitem{sivak2026} Sivak, V., Morvan, A., Broughton, M., Corti\~nas, R. G., Bausch, J., Senior, A. W., Neeley, M., Eickbusch, A., Shutty, N., Beni, L. A., Spencer, J. S., Heras, F. J., Edlich, T., Abanin, D., Abbas, A., Acharya, R., Aigeldinger, G., Alcaraz, R., Alcaraz, S., \dots{} Klimov, P. V. (2026). Reinforcement learning control of quantum error correction. Nature, 655(8124), 879--884. https://doi.org/10.1038/s41586-026-10759-2
+
+\bibitem{tuan2025ijtp} Tuan, N. M. (2025). A novel softmax building method for finding solutions of Benney--Luke equation. International Journal of Theoretical Physics, 64(5), 145. https://doi.org/10.1007/s10773-025-06002-9
+
+\bibitem{tuan2025zamp} Tuan, N. M., \& Meesad, P. (2025). New solutions of sixth-order Benney--Luke equation using bilinear neural network method. Zeitschrift f\"ur angewandte Mathematik und Physik, 76(4), 133. https://doi.org/10.1007/s00033-025-02516-8
+
+\bibitem{tuan2025cciot} Tuan, N. M., Van, C. V., \& Son, N. H. (2025). A practical evaluation of paging algorithm smoothness: Trade-offs between competitiveness and stability. Proceedings of the 2025 10th International Conference on Cloud Computing and Internet of Things, 53--60. https://doi.org/10.1145/3785520.3785528
+
+\bibitem{tuan2026cpe} Tuan, N. M., Son, N. H., \& Meesad, P. (2026). A new hybrid construction of softmax method and physics-informed neural network method for (3+1)-dimensional potential Yu--Toda--Sasa--Fukuyama equation. Concurrency and Computation: Practice and Experience, 38(16), e70912. https://doi.org/10.1002/cpe.70912
+
+\bibitem{tsang2011} Tsang, M., Wiseman, H. M., \& Caves, C. M. (2011). Fundamental quantum limit to waveform estimation. Physical Review Letters, 106(9), 090401. https://doi.org/10.1103/physrevlett.106.090401
+
+\bibitem{berry2015} Berry, D. W., Tsang, M., Hall, M. J. W., \& Wiseman, H. M. (2015). Quantum Bell--Ziv--Zakai bounds and Heisenberg limits for waveform estimation. Physical Review X, 5(3), 031018. https://doi.org/10.1103/physrevx.5.031018
+
+\bibitem{tichavsky1998} Tichavsk\'y, P., Muravchik, C. H., \& Nehorai, A. (1998). Posterior Cram\'er--Rao bounds for discrete-time nonlinear filtering. IEEE Transactions on Signal Processing, 46(5), 1386--1396. https://doi.org/10.1109/78.668800
+
+\bibitem{dong2025} Dong, Y., Gross, J. A., \& Niu, M. Y. (2025). Optimal low-depth quantum signal-processing phase estimation. Nature Communications, 16(1), 1504. https://doi.org/10.1038/s41467-025-56724-x
+
+\bibitem{direkci2026} Direkci, S., Finkelstein, R., Endres, M., \& Gefen, T. (2026). Heisenberg-limited Bayesian phase estimation with low-depth digital quantum circuits. npj Quantum Information, 12(1), 31. https://doi.org/10.1038/s41534-025-01177-9
+
+\bibitem{lancaster2026} Lancaster, D. M., Shahbaz, M. A., Yousefabad, H. G., Chatterjee, S., Ram, E., \& Weinstein, J. D. (2026). Quantum sensing in the presence of pulse errors and qubit leakage. Physical Review Research, 8(4). https://doi.org/10.1103/lb3n-qply
+
+\bibitem{majumder2020} Majumder, S., Andreta de Castro, L., \& Brown, K. R. (2020). Real-time calibration with spectator qubits. npj Quantum Information, 6(1), 19. https://doi.org/10.1038/s41534-020-0251-y
+
+\bibitem{bhardwaj2026} Bhardwaj, D., Takou, E., Lin, Y., \& Brown, K. R. (2026). Adaptive estimation of drifting noise in quantum error correction. PRX Quantum, 7(3), 033024. https://doi.org/10.1103/z1hc-nqw5
+
+\bibitem{pathumsoot2026} Pathumsoot, P., Chantasri, A., Hajdu\v{s}ek, M., \& Van Meter, R. (2026). Graybox characterization and calibration with finite-shot estimation on superconducting-qubit experiments. New Journal of Physics, 28(5), 054513. https://doi.org/10.1088/1367-2630/ae6df2
+
+\bibitem{qian2026} Qian, P., Qamar, S., Xiao, X., Gu, Y., Chai, X., Zhao, Z., Forcellini, N., \& Liu, D. E. (2026). Fast quantum calibration using Bayesian optimization with state parameter estimator for non-Markovian environment. Physical Review A, 114(2), 022605. https://doi.org/10.1103/3bgq-jn3n
+
+\bibitem{vanstraaten2025} Van Straaten, B., Fedele, F., Vigneau, F., Hickie, J., Jirovec, D., Ballabio, A., Chrastina, D., Isella, G., Katsaros, G., \& Ares, N. (2025). All-rf-based coarse-tuning algorithm for quantum devices using machine learning. Physical Review Applied, 24(5). https://doi.org/10.1103/v11m-dbhm
+
+\bibitem{niu2019} Niu, M. Y., Boixo, S., Smelyanskiy, V. N., \& Neven, H. (2019). Universal quantum control through deep reinforcement learning. npj Quantum Information, 5(1), 33. https://doi.org/10.1038/s41534-019-0141-3
+
+\bibitem{baum2021} Baum, Y., Amico, M., Howell, S., Hush, M., Liuzzi, M., Mundada, P., Merkh, T., Carvalho, A. R. R., \& Biercuk, M. J. (2021). Experimental deep reinforcement learning for error-robust gate-set design on a superconducting quantum computer. PRX Quantum, 2(4), 040324. https://doi.org/10.1103/PRXQuantum.2.040324
+
+\bibitem{ernst2025} Ernst, J. O., Chatterjee, A., Franzmeyer, T., \& Kuhn, A. (2025). Reinforcement learning for quantum control under physical constraints. Proceedings of Machine Learning Research, 267, 15463--15489. https://proceedings.mlr.press/v267/ernst25a.html
+
+\bibitem{jaouadi2026} Jaouadi, A., \& Ashhab, S. (2026). Reinforcement learning for robust calibration of multiqudit quantum gates. Physical Review A, 114(2), 022463. https://doi.org/10.1103/717q-ypkg
+
+\bibitem{cross2022} Cross, A., Javadi-Abhari, A., Alexander, T., De Beaudrap, N., Bishop, L. S., Heidel, S., Ryan, C. A., Sivarajah, P., Smolin, J., Gambetta, J. M., \& Johnson, B. R. (2022). OpenQASM 3: A broader and deeper quantum assembly language. ACM Transactions on Quantum Computing, 3(3), 1--50. https://doi.org/10.1145/3505636
+
+\bibitem{tuan2026slot} Minh Tuan, N., Meesad, P., Phi Hung, B., \& Maliyaem, M. (2026). SLOT-GUARD-LRU: A Smoothing-Aware Page Replacement Policy for Heterogeneous Slot-Based Caches. Lecture Notes in Networks and Systems, pp. 88--98. https://doi.org/10.1007/978-3-032-28048-0\_9
+
+\bibitem{tuan2026fedpuc} Tuan, N. M., \& Phi Hung, B. (2026). FedPUC: Support-Adaptive Perturbed Summary Communication for Model-Heterogeneous Federated Learning. 2026 10th International Conference on I-SMAC (IoT in Social, Mobile, Analytics and Cloud) (I-SMAC), pp. 798--803. https://doi.org/10.1109/i-smac70384.2026.11747489
+
+\bibitem{tuan2026retarded} Tuan, N. M., \& Hung, B. P. (2026). Failure boundaries of a rigid wave prior in operator learning: a controlled study of retarded--dispersion attention. Machine Learning for Computational Science and Engineering, 2(2), 65. https://doi.org/10.1007/s44379-026-00111-w
+
+\end{thebibliography}
+\end{document}

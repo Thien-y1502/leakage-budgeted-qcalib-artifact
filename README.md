@@ -4,6 +4,15 @@
 
 Reproducibility artifact for leakage-budgeted quantum gate calibration under Ornstein--Uhlenbeck (OU) and telegraph drift, covering three-level DRAG transmon physics sweeps, Bayesian depth-adaptive tracking (LB-DAT), constrained PPO controls, live single-qubit optical hardware measurements on Ojanvu Planck 2, and portable OpenQASM 3.0 Qiskit Aer superconducting benchmarks.
 
+## Quick CPU Start (scikit-learn / NumPy / SciPy — No PyTorch Required)
+
+Verify the archived OU drift scaling (`s2_summary.csv`), OpenQASM 3.0 Aer Fisher depth ladders (`LinearRegression`), drift-regime surrogates (`Ridge`, `MLPRegressor`), live 600-shot Ojanvu Planck 2 response calibration (`LogisticRegression`), and exact 257-node Bayesian assumed-density filter parity on CPU without Qiskit or PyTorch, writing plots into `outputs_cpu/`:
+
+```bash
+pip install -r requirements_cpu.txt
+python run_sklearn_repro.py
+```
+
 ## Repository Structure
 
 - `q1_upgrade/` — Upgraded hardware-and-simulation artifact for the revised manuscript:

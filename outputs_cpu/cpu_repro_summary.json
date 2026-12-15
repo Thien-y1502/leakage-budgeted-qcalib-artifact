@@ -1,0 +1,44 @@
+{
+  "paper": "06_Leakage-budgeted_calibration_P_2",
+  "simulated_s2_verified": {
+    "n_drift_levels": 7,
+    "lb_dat_leakage_violations_total": 0,
+    "d1_lb_dat_mse": 0.0004172133928535612,
+    "d1_bayes_k1_mse": 0.0032743412220175897,
+    "d1_mse_reduction_factor": 7.85
+  },
+  "aer_openqasm3_fisher_scaling_sklearn": {
+    "iqm_garnet_class": {
+      "loglog_fisher_slope_k_le_33": 1.971,
+      "loglog_fisher_r2": 0.99995,
+      "k129_visibility": 0.7624
+    },
+    "rigetti_cepheus_class": {
+      "loglog_fisher_slope_k_le_33": 1.9717,
+      "loglog_fisher_r2": 0.99996,
+      "k129_visibility": 0.7684
+    }
+  },
+  "sklearn_s2_surrogate": {
+    "ridge_log_mse_r2": 0.9264,
+    "mlp_log_mse_r2": 0.9892,
+    "mlp_log_mse_mae": 0.0864
+  },
+  "live_ojanvu_hardware_verified": {
+    "hardware_executed": true,
+    "series_a_total_shots": 600,
+    "series_a_logreg_cv5_auroc": 0.6851,
+    "series_a_logreg_cv5_brier": 0.2063,
+    "series_b_257node_adf_max_mean_diff_rad": 0.0,
+    "series_b_257node_adf_max_sigma_diff_rad": 0.0,
+    "series_b_sigma_start_to_end_rad": [
+      0.09449,
+      0.05063
+    ]
+  },
+  "outputs": [
+    "outputs_cpu\\qcalib_leakage_sklearn_repro.png",
+    "outputs_cpu\\qcalib_leakage_sklearn_repro.pdf"
+  ],
+  "runtime_seconds": 1.37
+}
