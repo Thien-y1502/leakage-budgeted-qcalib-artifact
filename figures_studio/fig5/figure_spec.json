@@ -6,7 +6,7 @@
 
   "research_question": "RQ3 (Mean-Infidelity Safety Threshold)",
 
-  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+  "source_csv": "relative-artifact-path",
 
   "source_sha256": "e0aea279bcecfaf2411901f9c442723372c4a50372db526dde3f189ece9659aa",
 

@@ -6,7 +6,7 @@
 
   "research_question": "RQ0 (Conceptual Architecture & Converse Boundary)",
 
-  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+  "source_csv": "relative-artifact-path",
 
   "source_sha256": "76c80a39aeb3d4115fd59ff0e78153408a3ebfd4f4b02292bee903d09dcbe69e",
 

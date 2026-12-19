@@ -6,7 +6,7 @@
 
 
 
-**Source Data:** `<LOCAL_PATH_SCRUBBED>` (SHA-256: `1e5203950a0c858e6ab5913248bdd6ebec943e6e00cc2a4cf79aaaa5d11dd02d`)
+**Source Data:** `relative-artifact-path` (SHA-256: `1e5203950a0c858e6ab5913248bdd6ebec943e6e00cc2a4cf79aaaa5d11dd02d`)
 
 
 

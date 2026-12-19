@@ -6,7 +6,7 @@
 
   "research_question": "RQ2 (Dual Leakage Channels)",
 
-  "source_csv": "<LOCAL_PATH_SCRUBBED>",
+  "source_csv": "relative-artifact-path",
 
   "source_sha256": "cc6b806e60fbe831722cb8cee02b17caf1fc8ebcb86f80223f4a74430e3ad5ac",
 
